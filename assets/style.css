@@ -162,3 +162,8 @@ body.landing .hero { padding: 40px 20px; }
 
 /* Market page */
 .market-top { padding: 40px 0 10px; }
+
+/* Landing button */
+.btn-enter { display: table; margin: 22px auto 0; padding: 14px 40px; font-size: 1.05rem; letter-spacing: 3px; background: rgba(0, 0, 0, 0.85); }
+.btn-enter::after { content: " >"; color: var(--magenta); transition: color 0.15s; }
+.btn-enter:hover::after { color: #000; }
