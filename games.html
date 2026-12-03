@@ -102,10 +102,8 @@
         title: "Donut Clicker",
         folder: "donut-clicker",
         genre: "Clicker",
-        emoji: "🍩",
-        color: "#ff3ccf",
-        description: "Click donuts, buy upgrades, and build a donut empire.",
-        soon: true
+        image: "games/donut-clicker/cover.jpg",
+        description: "Click donuts, buy upgrades, hire chefs, and build a donut empire."
       }
     ];
 
@@ -137,6 +135,7 @@
       grid.innerHTML = "";
       if (list.length === 0) {
         grid.innerHTML = '<p class="empty">&gt; nothing in stock matching that. try again.</p>';
+        grid.appendChild(comingSoonCard());
         return;
       }
       list.forEach(g => {
@@ -158,6 +157,23 @@
           </div>`;
         grid.appendChild(card);
       });
+      grid.appendChild(comingSoonCard());
+    }
+
+    // Always-on "Coming soon" card at the end of the stash
+    function comingSoonCard() {
+      const card = document.createElement("div");
+      card.className = "card soon";
+      card.innerHTML = `
+        <span class="lot">INCOMING</span>
+        <div class="thumb" style="background:radial-gradient(circle at 50% 40%, #2bc4ff55, #000 75%)">🔒</div>
+        <div class="card-body">
+          <span class="tag">Classified</span>
+          <h3>Coming Soon</h3>
+          <p>New games are on the way. Check back soon.</p>
+          <span class="grab">Sealed</span>
+        </div>`;
+      return card;
     }
 
     searchEl.addEventListener("input", render);
