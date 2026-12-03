@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Stash | GameX</title>
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <canvas id="rain"></canvas>
+
+  <header>
+    <nav class="wrap">
+      <a href="index.html" class="logo"><img src="assets/logo.png" alt=""><b>Game<span>X</span></b></a>
+      <div class="nav-links">
+        <a href="index.html">exit</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section id="games" class="market-top">
+      <div class="controls">
+        <div class="title">
+          <div class="section-label">// current inventory</div>
+          <h2>The Stash</h2>
+        </div>
+        <input id="search" type="search" placeholder="> search the stash..." aria-label="Search games">
+      </div>
+      <div class="filters" id="filters"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="x">GameX</span> // &copy; <span id="year"></span>
+  </footer>
+
+  <script>
+    // =====================================================
+    //  YOUR GAMES LIST
+    //  To add a game:
+    //   1. Make a folder inside "games" (e.g. games/my-game)
+    //   2. Put that game's index.html inside it
+    //   3. Add one entry below with the same folder name
+    //  Optional: "image" = path to a picture, e.g. "games/my-game/cover.png"
+    //  Set "soon: true" to show a game as an incoming shipment
+    // =====================================================
+    const GAMES = [
+      {
+        title: "Donut Clicker",
+        folder: "donut-clicker",
+        genre: "Clicker",
+        emoji: "🍩",
+        color: "#ff3ccf",
+        description: "Click donuts, buy upgrades, and build a donut empire."
+      },
+      {
+        title: "Classified",
+        folder: "",
+        genre: "Unknown",
+        emoji: "🔒",
+        color: "#2bc4ff",
+        description: "Next shipment is on the way. Details redacted.",
+        soon: true
+      }
+    ];
+
+    // ----- You don't need to edit below this line -----
+    const grid = document.getElementById("grid");
+    const filtersEl = document.getElementById("filters");
+    const searchEl = document.getElementById("search");
+    let activeGenre = "All";
+
+    const genres = ["All", ...new Set(GAMES.filter(g => !g.soon).map(g => g.genre))];
+    genres.forEach(genre => {
+      const chip = document.createElement("button");
+      chip.className = "chip" + (genre === "All" ? " active" : "");
+      chip.textContent = genre;
+      chip.addEventListener("click", () => {
+        activeGenre = genre;
+        document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === chip));
+        render();
+      });
+      filtersEl.appendChild(chip);
+    });
+
+    function render() {
+      const q = searchEl.value.trim().toLowerCase();
+      const list = GAMES.filter(g =>
+        (activeGenre === "All" || g.genre === activeGenre || g.soon) &&
+        (g.title.toLowerCase().includes(q) || g.description.toLowerCase().includes(q))
+      );
+      grid.innerHTML = "";
+      if (list.length === 0) {
+        grid.innerHTML = '<p class="empty">&gt; nothing in stock matching that. try again.</p>';
+        return;
+      }
+      list.forEach(g => {
+        const lotNum = "LOT #" + String(GAMES.indexOf(g) + 1).padStart(3, "0");
+        const card = document.createElement("a");
+        card.className = "card" + (g.soon ? " soon" : "");
+        if (!g.soon) card.href = "games/" + g.folder + "/";
+        const thumbStyle = g.image
+          ? `background-image:url('${g.image}')`
+          : `background:radial-gradient(circle at 50% 40%, ${g.color}55, #000 75%)`;
+        card.innerHTML = `
+          <span class="lot">${g.soon ? "INCOMING" : lotNum}</span>
+          <div class="thumb" style="${thumbStyle}">${g.image ? "" : g.emoji}</div>
+          <div class="card-body">
+            <span class="tag">${g.genre}</span>
+            <h3>${g.title}</h3>
+            <p>${g.description}</p>
+            <span class="grab">${g.soon ? "Sealed" : "Play →"}</span>
+          </div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    searchEl.addEventListener("input", render);
+    document.getElementById("year").textContent = new Date().getFullYear();
+    render();
+  </script>
+  <script src="assets/rain.js"></script>
+</body>
+</html>
