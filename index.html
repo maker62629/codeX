@@ -7,7 +7,7 @@
   <meta name="description" content="codeX: underground browser games. Free, no downloads.">
   <meta name="theme-color" content="#000000">
   <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body class="landing">
   <canvas id="rain"></canvas>
@@ -17,7 +17,9 @@
       <img class="hero-logo" src="assets/logo.png" alt="codeX logo">
       <div class="whisper">&gt; connection secured</div>
       <h1 class="glitch" data-text="codeX">codeX</h1>
-      <a href="market.html" class="btn btn-enter">Enter codeX</a>
+      <div class="enter-row" style="display:block; text-align:center; margin-top:22px;">
+        <a href="market.html" class="btn btn-enter">Enter codeX</a>
+      </div>
     </section>
   </main>
 
@@ -28,6 +30,6 @@
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
   </script>
-  <script src="assets/rain.js"></script>
+  <script src="assets/rain.js?v=3"></script>
 </body>
 </html>
