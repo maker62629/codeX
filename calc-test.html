@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator Link Test | codeX</title>
+  <meta name="theme-color" content="#000000">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="assets/style.css?v=6">
+  <style>
+    .calc-main { max-width: 760px; padding-top: 34px; padding-bottom: 60px; }
+    .calc-main h2 { font-size: 1.8rem; margin-bottom: 6px; }
+    .lead { color: var(--muted); margin-bottom: 22px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab { font-family: var(--mono); background: var(--panel); color: var(--muted); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 9px 16px; cursor: pointer; font-size: 0.95rem; }
+    .tab.on { color: var(--green); border-color: var(--green); box-shadow: 0 0 12px #39ff7a44; }
+    .panel { background: rgba(7, 11, 18, 0.92); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+    .panel[hidden] { display: none; }
+    .game { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; }
+    .game .ico { font-size: 2.4rem; width: 64px; height: 64px; display: grid; place-items: center; border-radius: var(--radius);
+      background: radial-gradient(circle at 50% 40%, #39ff7a44, #000 75%); border: 1px solid var(--line); }
+    .game h3 { font-size: 1.15rem; }
+    .game p { color: var(--muted); font-size: 0.9rem; }
+    .tag { display: inline-block; font-family: var(--mono); font-size: 0.75rem; padding: 2px 8px; border-radius: 99px;
+      border: 1px solid var(--green); color: var(--green); margin-right: 6px; }
+    ol.steps { margin: 0 0 18px 20px; line-height: 1.8; }
+    ol.steps b { color: var(--cyan); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .btn { font-family: var(--mono); font-size: 1rem; border-radius: var(--radius); padding: 12px 18px; cursor: pointer;
+      border: 1px solid var(--green); background: #39ff7a; color: #000; font-weight: 700; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.ghost { background: transparent; color: var(--cyan); border-color: var(--cyan); font-weight: 400; }
+    .bar { height: 6px; background: var(--panel-2); border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--green); transition: width .15s; }
+    .log { font-family: var(--mono); font-size: 0.85rem; background: #000; border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 10px 12px; min-height: 70px; white-space: pre-wrap; color: var(--text); overflow-wrap: anywhere; }
+    .log .ok { color: var(--green); } .log .err { color: #ff6b6b; }
+    .note { margin-top: 16px; font-size: 0.88rem; color: var(--muted); }
+    .note b { color: var(--text); }
+    .warn { border: 1px solid #ffb02e66; background: #ffb02e14; color: #ffd28a; border-radius: var(--radius);
+      padding: 10px 12px; margin-bottom: 14px; font-size: 0.9rem; }
+    .warn[hidden] { display: none; }
+    a.link { color: var(--cyan); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <canvas id="rain"></canvas>
+
+  <header>
+    <nav class="wrap">
+      <a href="index.html" class="logo"><img src="assets/logo.png" alt=""><b>code<span>X</span></b></a>
+      <div class="nav-links">
+        <a href="market.html">market</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap calc-main">
+    <div class="section-label">// test lab</div>
+    <h2>Calculator Link Test</h2>
+    <p class="lead">Plug your calculator into this computer with its USB cable, pick your model, and press the green button. The game lands on your calculator.</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="ce" role="tab">TI-84 Plus CE</button>
+      <button class="tab" data-tab="evo" role="tab">TI-84 Evo</button>
+    </div>
+
+    <!-- TI-84 Plus CE -->
+    <section class="panel" id="tab-ce">
+      <div class="game">
+        <div class="ico">🎯</div>
+        <div>
+          <h3>GUESS</h3>
+          <p><span class="tag">TI-BASIC</span><span class="tag">no jailbreak needed</span></p>
+          <p>Guess the secret number from 1 to 100. The calculator says higher or lower.</p>
+        </div>
+      </div>
+      <div class="warn" id="ce-nosupport" hidden>This browser can't talk to USB devices. Open this page in <b>Chrome</b> or <b>Edge</b> on a computer, or use the download below with TI Connect CE.</div>
+      <ol class="steps">
+        <li>Turn the calculator on and leave it on the home screen.</li>
+        <li>Close <b>TI Connect CE</b> if it is open (only one app can use the calculator at a time).</li>
+        <li>Press <b>Send to calculator</b>, pick your TI-84 Plus CE in the pop-up, then press <b>Connect</b>.</li>
+        <li>On the calculator: press <b>prgm</b>, choose <b>GUESS</b>, press <b>enter</b> twice.</li>
+      </ol>
+      <div class="actions">
+        <button class="btn" id="ce-send">Send to calculator</button>
+        <a class="btn ghost" href="calc/files/GUESS.8xp" download>Download GUESS.8xp</a>
+      </div>
+      <div class="bar"><i id="ce-bar"></i></div>
+      <div class="log" id="ce-log">Waiting.</div>
+      <p class="note"><b>Didn't work?</b> Download the .8xp file and send it with TI's free <a class="link" href="https://education.ti.com/en/products/computer-software/ti-connect-ce-sw" target="_blank" rel="noopener">TI Connect CE</a> app (drag the file onto your calculator). On Windows, the pop-up sometimes can't see the calculator because TI's own driver holds it; the download is the easy fix there.</p>
+    </section>
+
+    <!-- TI-84 Evo -->
+    <section class="panel" id="tab-evo" hidden>
+      <div class="game">
+        <div class="ico">🎯</div>
+        <div>
+          <h3>GUESS</h3>
+          <p><span class="tag">Python</span><span class="tag">experimental</span></p>
+          <p>Same game, written in Python, because the Evo can't run TI-84 Plus CE program files.</p>
+        </div>
+      </div>
+      <div class="warn" id="evo-nosupport" hidden>This browser can't talk to serial devices. Open this page in <b>Chrome</b> or <b>Edge</b> on a computer, or use the download below.</div>
+      <ol class="steps">
+        <li>Turn the calculator on and leave it on the home screen.</li>
+        <li>Close any other tab that is connected to the calculator, like TI Connect Evo.</li>
+        <li>Press <b>Send to calculator</b>, pick the TI-84 Evo in the pop-up, then press <b>Connect</b>.</li>
+        <li>On the calculator: press <b>prgm</b>, open the <b>Python</b> programs, and run <b>GUESS</b>.</li>
+      </ol>
+      <div class="actions">
+        <button class="btn" id="evo-send">Send to calculator</button>
+        <a class="btn ghost" href="calc/files/GUESS.py" download>Download GUESS.py</a>
+      </div>
+      <div class="bar"><i id="evo-bar"></i></div>
+      <div class="log" id="evo-log">Waiting.</div>
+      <p class="note"><b>Didn't work?</b> Download GUESS.py and send it with TI's web tool, <a class="link" href="https://connectevo.ti.com" target="_blank" rel="noopener">TI Connect Evo</a>. Then copy the text in the box above and send it to the codeX team so we can fix the button.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span class="x">codeX</span> // &copy; <span id="year"></span>
+    <button type="button" class="copy-link" id="copyLink">copy link</button>
+  </footer>
+
+  <script src="assets/vendor/ticalc-usb.js?v=1"></script>
+  <script src="assets/evo-link.js?v=1"></script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Tabs
+    document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === t));
+      document.getElementById("tab-ce").hidden = t.dataset.tab !== "ce";
+      document.getElementById("tab-evo").hidden = t.dataset.tab !== "evo";
+    }));
+
+    function logger(id) {
+      const box = document.getElementById(id);
+      return {
+        reset() { box.textContent = ""; },
+        line(msg, cls) {
+          if (box.textContent === "Waiting.") box.textContent = "";
+          const s = document.createElement("div");
+          if (cls) s.className = cls;
+          s.textContent = msg;
+          box.appendChild(s);
+        }
+      };
+    }
+    const bar = (id, f) => { document.getElementById(id).style.width = Math.round(f * 100) + "%"; };
+    async function fetchBytes(url) {
+      const r = await fetch(url, { cache: "no-store" });
+      if (!r.ok) throw new Error("Couldn't load the game file (" + r.status + ")");
+      return new Uint8Array(await r.arrayBuffer());
+    }
+
+    // ---------- TI-84 Plus CE (WebUSB via ticalc-usb) ----------
+    (function () {
+      const lib = window["ticalc-usb"];
+      const btn = document.getElementById("ce-send");
+      const log = logger("ce-log");
+      if (!lib || !lib.ticalc.browserSupported()) {
+        document.getElementById("ce-nosupport").hidden = false;
+        btn.disabled = true;
+        return;
+      }
+      const { ticalc, tifiles } = lib;
+      let calc = null, inited = false, waiting = null, busy = false;
+      ticalc.addEventListener("connect", c => { calc = c; if (waiting) { waiting(c); waiting = null; } });
+      ticalc.addEventListener("disconnect", () => { calc = null; if (!busy) log.line("Calculator unplugged."); });
+
+      btn.addEventListener("click", async () => {
+        btn.disabled = true; busy = true; bar("ce-bar", 0); log.reset();
+        try {
+          if (!inited) { await ticalc.init({ supportLevel: "beta" }); inited = true; }
+          if (!calc) {
+            log.line("Pick your calculator in the pop-up...");
+            const got = new Promise(res => { waiting = res; });
+            await ticalc.choose();
+            await Promise.race([got, new Promise((_, rej) => setTimeout(() => rej(new Error("The calculator didn't answer.")), 8000))]);
+          }
+          log.line("Connected: " + calc.name);
+          if (!(await calc.isReady())) throw new Error("The calculator is connected but not ready. Make sure it's on and on the home screen.");
+          bar("ce-bar", 0.2);
+          const file = tifiles.parseFile(await fetchBytes("calc/files/GUESS.8xp"));
+          if (!tifiles.isValid(file)) throw new Error("The game file looks broken.");
+          if (!calc.canReceive(file)) throw new Error("Your " + calc.name + " can't take this file.");
+          log.line("Sending GUESS...");
+          bar("ce-bar", 0.5);
+          await calc.sendFile(file);
+          bar("ce-bar", 1);
+          log.line("Done! On the calculator press prgm, pick GUESS, press enter twice.", "ok");
+        } catch (e) {
+          const msg = (e && e.message) || String(e);
+          if (/No device selected|NotFoundError/i.test(msg)) log.line("No calculator picked. If yours wasn't in the list, check the cable and that the calculator is on.", "err");
+          else log.line("Error: " + msg, "err");
+          bar("ce-bar", 0);
+        } finally {
+          btn.disabled = false; busy = false;
+        }
+      });
+    })();
+
+    // ---------- TI-84 Evo (Web Serial + Kermit) ----------
+    (function () {
+      const btn = document.getElementById("evo-send");
+      const log = logger("evo-log");
+      if (!window.EvoLink || !EvoLink.supported()) {
+        document.getElementById("evo-nosupport").hidden = false;
+        btn.disabled = true;
+        return;
+      }
+      btn.addEventListener("click", async () => {
+        btn.disabled = true; bar("evo-bar", 0); log.reset();
+        let link = null;
+        try {
+          const source = await fetchBytes("calc/files/GUESS.py");
+          const variable = EvoLink._internal.pythonToEvo("GUESS", source);
+          log.line("Pick your TI-84 Evo in the pop-up...");
+          link = await EvoLink.choose(m => log.line(m));
+          log.line("Connected.");
+          await link.sendVariable(variable, f => bar("evo-bar", f));
+          bar("evo-bar", 1);
+          log.line("Done! On the calculator press prgm, open the Python programs and run GUESS.", "ok");
+        } catch (e) {
+          const msg = (e && e.message) || String(e);
+          if (e && e.name === "NotFoundError") log.line("No calculator picked. If yours wasn't in the list, check the cable and that the calculator is on.", "err");
+          else if (e && e.name === "NetworkError") log.line("Couldn't open the calculator. Close TI Connect Evo or any other tab using it, then try again.", "err");
+          else log.line("Error: " + msg, "err");
+          bar("evo-bar", 0);
+        } finally {
+          if (link) await link.close();
+          btn.disabled = false;
+        }
+      });
+    })();
+  </script>
+  <script src="assets/copylink.js?v=1"></script>
+  <script src="assets/rain.js?v=3"></script>
+</body>
+</html>
