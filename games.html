@@ -6,7 +6,7 @@
   <title>Games | codeX</title>
   <meta name="theme-color" content="#000000">
   <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="stylesheet" href="assets/style.css?v=7">
+  <link rel="stylesheet" href="assets/style.css?v=8">
 </head>
 <body>
   <canvas id="rain"></canvas>
@@ -31,7 +31,10 @@
         <input id="search" type="search" placeholder="> search the stash..." aria-label="Search games">
       </div>
       <div class="filters" id="filters"></div>
-      <div class="grid" id="grid"></div>
+      <div class="tile-size" id="tileSize" role="group" aria-label="Tile size">
+        <span class="section-label">// tile size</span>
+      </div>
+      <div class="grid tiles" id="grid"></div>
     </section>
   </main>
 
@@ -190,42 +193,49 @@
       filtersEl.appendChild(chip);
     });
 
-    function devCard(g, i) {
-      const card = document.createElement("a");
-      card.className = "card dev";
-      card.href = "games/" + g.folder + "/";
-      card.innerHTML = `
-        <span class="lot">★ DEV #${String(i + 1).padStart(2, "0")}</span>
-        <div class="thumb" style="background-image:url('${g.image}')"></div>
-        <div class="card-body">
-          <span class="tag">${esc(g.genre)}</span>
-          <h3>${esc(g.title)}</h3>
-          <p>${esc(g.description)}</p>
-          <span class="grab">Play →</span>
-        </div>`;
-      return card;
+    // Square tiles: the gameplay picture fills the tile, the name shows on hover
+    // (on phones, which can't hover, the name is always shown along the bottom).
+    // Tile size buttons: smaller tiles fit more games on screen. Remembered per browser.
+    const SIZES = [["S", 96], ["M", 140], ["L", 190], ["XL", 260]];
+    const sizeEl = document.getElementById("tileSize");
+    let tileSize = "M";
+    try { const saved = localStorage.getItem("codex-tile-size"); if (SIZES.some(z => z[0] === saved)) tileSize = saved; } catch (e) {}
+    function applySize() {
+      grid.style.setProperty("--tile", SIZES.find(z => z[0] === tileSize)[1] + "px");
+      sizeEl.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.size === tileSize));
+    }
+    SIZES.forEach(([name]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.dataset.size = name; b.textContent = name;
+      b.addEventListener("click", () => {
+        tileSize = name; applySize();
+        try { localStorage.setItem("codex-tile-size", name); } catch (e) {}
+      });
+      sizeEl.appendChild(b);
+    });
+    applySize();
+
+    function tile(cls, href, img, name, badge, sub) {
+      const el = document.createElement(href ? "a" : "div");
+      el.className = "tile" + (cls ? " " + cls : "");
+      if (href) el.href = href;
+      el.title = name;
+      el.setAttribute("aria-label", name);
+      el.innerHTML = (img ? `<img loading="lazy" decoding="async" alt="" src="${esc(img)}">` : "") +
+        (badge ? `<span class="tile-badge">${badge}</span>` : "") +
+        `<span class="tile-name"><b>${esc(name)}</b><small>${esc(sub)}</small></span>`;
+      const im = el.querySelector("img");
+      // If a picture fails to load, show a plain glow instead of a broken image
+      if (im) im.addEventListener("error", () => im.remove());
+      return el;
     }
 
-    function catalogCard(g, i) {
-      const card = document.createElement("a");
-      card.className = "card" + (g.test ? " test" : "");
-      card.href = "play.html?g=" + encodeURIComponent(g.id);
-      card.innerHTML = `
-        <span class="lot">${g.test ? "⚠ TEST" : "LOT #" + String(i + 1).padStart(3, "0")}</span>
-        <div class="thumb has-img"><img loading="lazy" decoding="async" alt="" src="${esc(g.img)}"></div>
-        <div class="card-body">
-          <span class="tag">${esc(g.c)}</span>
-          <h3>${esc(g.t)}</h3>
-          <p>${esc(g.d)}</p>
-          <span class="src-line">${SOURCES[g.s] || ""}</span>
-          <span class="grab">Play →</span>
-        </div>`;
-      // If a cover image fails to load, show a plain glow instead of a broken image
-      card.querySelector("img").addEventListener("error", e => {
-        e.target.parentNode.style.background = "radial-gradient(circle at 50% 40%, #2bc4ff44, #000 75%)";
-        e.target.remove();
-      });
-      return card;
+    function devCard(g) {
+      return tile("dev", "games/" + g.folder + "/", g.image, g.title, "★", g.genre);
+    }
+
+    function catalogCard(g) {
+      return tile(g.test ? "test" : "", "play.html?g=" + encodeURIComponent(g.id), g.img, g.t, g.test ? "⚠ TEST" : "", g.c);
     }
 
     function head(text, label, gold) {
@@ -248,17 +258,17 @@
       const frag = document.createDocumentFragment();
       if (dev.length) {
         if (activeGenre === "All") frag.appendChild(head("★ " + DEV, "// " + dev.length + " originals", true));
-        dev.forEach(g => frag.appendChild(devCard(g, GAMES.indexOf(g))));
+        dev.forEach(g => frag.appendChild(devCard(g)));
       }
       if (cat.length) {
         if (activeGenre === "All") frag.appendChild(head("The Catalog", "// " + cat.length + " games"));
-        cat.forEach(g => frag.appendChild(catalogCard(g, CATALOG.indexOf(g))));
+        cat.forEach(g => frag.appendChild(catalogCard(g)));
       }
       if (tests.length) {
         const th = head("⚠ " + TEST, "// these games load from another site. if your network blocks it, they show a note instead");
         th.classList.add("test");
         frag.appendChild(th);
-        tests.forEach(g => frag.appendChild(catalogCard(g, 0)));
+        tests.forEach(g => frag.appendChild(catalogCard(g)));
       }
       if (!dev.length && !cat.length && !tests.length) {
         const p = document.createElement("p");
@@ -273,18 +283,9 @@
 
     // Always-on "Coming soon" card at the end of the stash
     function comingSoonCard() {
-      const card = document.createElement("div");
-      card.className = "card soon";
-      card.innerHTML = `
-        <span class="lot">INCOMING</span>
-        <div class="thumb" style="background:radial-gradient(circle at 50% 40%, #2bc4ff55, #000 75%)">🔒</div>
-        <div class="card-body">
-          <span class="tag">Classified</span>
-          <h3>Coming Soon</h3>
-          <p>New games are on the way. Check back soon.</p>
-          <span class="grab">Sealed</span>
-        </div>`;
-      return card;
+      const t = tile("soon", "", "", "Coming Soon", "", "new games on the way");
+      t.insertAdjacentHTML("afterbegin", '<span class="tile-lock">🔒</span>');
+      return t;
     }
 
     // =====================================================

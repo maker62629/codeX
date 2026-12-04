@@ -266,3 +266,48 @@ body.play::after { display: none; }
 .card.test .lot { color: #ffa94a; }
 .play-blocked { max-width: 560px; margin: 40px auto; padding: 0 16px; color: #ffa94a; line-height: 1.6; }
 .play-blocked code { color: var(--cyan); }
+
+/* ===== Stash: square tiles ===== */
+.tile-size { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: -10px 0 20px; }
+.tile-size .section-label { margin: 0 6px 0 0; }
+.tile-size .chip { padding: 4px 12px; min-width: 40px; }
+.grid.tiles { gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(var(--tile, 140px), 100%), 1fr)); }
+.tile {
+  position: relative; aspect-ratio: 1 / 1; overflow: hidden; display: block;
+  border-radius: var(--radius); border: 1px solid var(--line);
+  background: radial-gradient(circle at 50% 40%, #2bc4ff44, #000 75%);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.25s ease, filter 0.25s ease; }
+.tile:hover, .tile:focus-visible { transform: translateY(-3px); border-color: var(--cyan); box-shadow: 0 0 18px var(--cyan-glow); outline: none; }
+.tile:hover img, .tile:focus-visible img { transform: scale(1.06); filter: brightness(0.55); }
+.tile-name {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+  display: flex; flex-direction: column; gap: 2px; padding: 22px 10px 9px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.92) 55%);
+  opacity: 0; transform: translateY(8px); transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.tile-name b { font-size: 0.95rem; line-height: 1.2; color: #fff; }
+.tile-name small { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--magenta); }
+.tile:hover .tile-name, .tile:focus-visible .tile-name { opacity: 1; transform: none; }
+/* Phones and tablets can't hover, so the name always shows there */
+@media (hover: none) {
+  .tile-name { opacity: 1; transform: none; padding: 16px 8px 7px; }
+  .tile-name b { font-size: 0.82rem; }
+  .tile-name small { display: none; }
+}
+.tile-badge {
+  position: absolute; top: 6px; left: 6px; z-index: 1;
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 1px;
+  background: rgba(0, 0, 0, 0.75); border-radius: 4px; padding: 1px 6px;
+}
+.tile.dev { border-color: #e0a800; animation: goldPulse 3.2s ease-in-out infinite; }
+.tile.dev:hover, .tile.dev:focus-visible { border-color: #ffd54a; box-shadow: 0 0 30px rgba(255, 196, 0, 0.8); }
+.tile.dev .tile-badge { color: #ffd54a; border: 1px solid rgba(255, 213, 74, 0.6); }
+.tile.dev .tile-name small { color: #ffd54a; }
+.tile.test { border: 1px dashed #ffa94a; }
+.tile.test .tile-badge { color: #ffa94a; border: 1px solid rgba(255, 169, 74, 0.6); }
+.tile.soon { pointer-events: none; display: grid; place-items: center; }
+.tile.soon .tile-lock { font-size: 2.2rem; filter: grayscale(1) brightness(0.6); }
+.tile.soon .tile-name { opacity: 1; transform: none; }
+.tile.soon .tile-name b { color: var(--muted); }
