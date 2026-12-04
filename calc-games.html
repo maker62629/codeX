@@ -10,6 +10,8 @@
   <style>
     .intro { color: var(--muted); max-width: 640px; margin: 4px 0 16px; }
     .thumb.calc-thumb { font-size: 4rem; display: grid; place-items: center; }
+    .thumb.calc-shot { display: block; background: #000; font-size: 0; }
+    .thumb.calc-shot img { width: 100%; height: 100%; object-fit: contain; display: block; image-rendering: pixelated; }
     .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
     .badge { font-family: var(--mono); font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; border: 1px solid; }
     .badge.both { color: #ffd54a; border-color: #ffd54a; }
@@ -50,7 +52,7 @@
     <button type="button" class="copy-link" id="copyLink">copy link</button>
   </footer>
 
-  <script src="assets/calc-catalog.js?v=1"></script>
+  <script src="assets/calc-catalog.js?v=2"></script>
   <script>
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const games = window.CALC_GAMES;
@@ -96,7 +98,9 @@
         card.href = "calc-game.html?g=" + encodeURIComponent(g.id);
         card.innerHTML = `
           <span class="lot">CALC #${String(i + 1).padStart(2, "0")}</span>
-          <div class="thumb calc-thumb" style="background:radial-gradient(circle at 50% 40%, ${g.ce && g.evo ? "#ffd54a44" : g.ce ? "#2bc4ff44" : "#39ff7a44"}, #000 75%)">${g.emoji}</div>
+          ${g.shot
+            ? `<div class="thumb calc-shot"><img loading="lazy" decoding="async" alt="${esc(g.title)} gameplay" src="${esc(g.shot)}"></div>`
+            : `<div class="thumb calc-thumb" style="background:radial-gradient(circle at 50% 40%, ${g.ce && g.evo ? "#ffd54a44" : g.ce ? "#2bc4ff44" : "#39ff7a44"}, #000 75%)">${g.emoji}</div>`}
           <div class="card-body">
             <div class="badges">${badges(g)}</div>
             <h3>${esc(g.title)}</h3>

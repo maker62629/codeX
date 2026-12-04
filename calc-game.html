@@ -21,6 +21,8 @@
     .badge.ce { color: var(--cyan); border-color: var(--cyan); }
     .badge.evo { color: var(--green); border-color: var(--green); }
     .badge.jb { color: var(--magenta); border-color: var(--magenta); }
+    .shot { margin: 0 0 16px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: #000; max-width: 480px; }
+    .shot img { width: 100%; display: block; aspect-ratio: 4 / 3; image-rendering: pixelated; }
     .about { margin-bottom: 18px; }
     .about p { margin-bottom: 4px; }
     .about .ctl { color: var(--muted); font-size: 0.9rem; }
@@ -78,6 +80,7 @@
         <div id="badges"></div>
       </div>
     </div>
+    <figure class="shot" id="shot" hidden><img id="shot-img" alt=""></figure>
     <div class="about">
       <p id="desc"></p>
       <p class="ctl" id="controls"></p>
@@ -142,7 +145,7 @@
     <button type="button" class="copy-link" id="copyLink">copy link</button>
   </footer>
 
-  <script src="assets/calc-catalog.js?v=1"></script>
+  <script src="assets/calc-catalog.js?v=2"></script>
   <script src="assets/vendor/ticalc-usb.js?v=1"></script>
   <script src="assets/evo-link.js?v=2"></script>
   <script>
@@ -190,6 +193,12 @@
     function setup(g) {
       document.title = g.title + " | codeX Calculator Games";
       $("ico").textContent = g.emoji;
+      if (g.shot) {
+        $("shot-img").src = g.shot;
+        $("shot-img").alt = g.title + " gameplay";
+        $("shot").hidden = false;
+        $("ico").style.display = "none";
+      }
       $("title").textContent = g.title;
       $("desc").textContent = g.desc;
       $("controls").textContent = "Controls: " + g.controls;
