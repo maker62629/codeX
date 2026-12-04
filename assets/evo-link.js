@@ -142,7 +142,13 @@
     static supported() { return !!(global.navigator && navigator.serial); }
 
     static async choose(log) {
-      const port = await navigator.serial.requestPort({ filters: [EVO_FILTER] });
+      // Reuse a calculator this site was already allowed to use, so the
+      // picker only shows up the first time.
+      const known = (await navigator.serial.getPorts()).filter(p => {
+        const i = p.getInfo ? p.getInfo() : {};
+        return i.usbVendorId === EVO_FILTER.usbVendorId && i.usbProductId === EVO_FILTER.usbProductId;
+      });
+      const port = known[0] || await navigator.serial.requestPort({ filters: [EVO_FILTER] });
       const link = new EvoLink(port, log);
       await port.open({ baudRate: 115200, dataBits: 8, parity: "none", stopBits: 1 });
       link.writer = port.writable.getWriter();

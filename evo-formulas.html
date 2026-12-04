@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evo Formulas | codeX</title>
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="assets/style.css?v=6">
+  <style>
+    .f-main { max-width: 900px; padding-top: 34px; padding-bottom: 60px; }
+    .f-main h2 { font-size: 1.8rem; margin-bottom: 6px; }
+    .lead { color: var(--muted); margin-bottom: 18px; }
+    .howto { background: rgba(7, 11, 18, 0.92); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 20px; }
+    .howto ol { margin-left: 20px; line-height: 1.8; }
+    .howto b { color: var(--cyan); }
+    .warn { border: 1px solid #ffb02e66; background: #ffb02e14; color: #ffd28a; border-radius: var(--radius); padding: 10px 12px; margin-bottom: 16px; font-size: 0.9rem; }
+    .warn[hidden] { display: none; }
+    .flist { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .fcard { background: rgba(7, 11, 18, 0.92); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+    .fcard h3 { font-family: var(--mono); color: var(--green); font-size: 1.1rem; }
+    .fcard .what { font-weight: 600; }
+    .fcard p { color: var(--muted); font-size: 0.9rem; }
+    .fcard .eq { font-family: var(--mono); font-size: 0.85rem; color: var(--text); background: #000; border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 8px; overflow-wrap: anywhere; }
+    .fcard .row { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; flex-wrap: wrap; }
+    .fbtn { font-family: var(--mono); font-size: 0.9rem; border-radius: var(--radius); padding: 9px 12px; cursor: pointer; border: 1px solid var(--green); background: #39ff7a; color: #000; font-weight: 700; }
+    .fbtn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .fbtn.ghost { background: transparent; color: var(--cyan); border-color: var(--cyan); font-weight: 400; }
+    .fstatus { font-family: var(--mono); font-size: 0.8rem; min-height: 1.2em; overflow-wrap: anywhere; }
+    .fstatus.ok { color: var(--green); } .fstatus.err { color: #ff6b6b; }
+    .note { margin-top: 20px; font-size: 0.88rem; color: var(--muted); }
+    a.link { color: var(--cyan); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <canvas id="rain"></canvas>
+
+  <header>
+    <nav class="wrap">
+      <a href="index.html" class="logo"><img src="assets/logo.png" alt=""><b>code<span>X</span></b></a>
+      <div class="nav-links">
+        <a href="market.html">market</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap f-main">
+    <div class="section-label">// ti-84 evo</div>
+    <h2>Evo Formulas</h2>
+    <p class="lead">Formula programs for the TI-84 Evo. Plug in your calculator, press Send, and it's on your calc.</p>
+
+    <div class="warn" id="nosupport" hidden>This browser can't send to a calculator. Use <b>Chrome</b> or <b>Edge</b> on a computer, or download the file and send it with TI Connect Evo.</div>
+
+    <div class="howto">
+      <ol>
+        <li>Plug the TI-84 Evo into this computer and turn it on.</li>
+        <li>Press <b>Send</b> on a formula. The first time, pick your calculator in the pop-up and press <b>Connect</b>.</li>
+        <li>On the calculator: press <b>prgm</b>, open the <b>Python</b> programs, and run the formula.</li>
+      </ol>
+    </div>
+
+    <div class="flist" id="flist"></div>
+
+    <p class="note"><b>Send not working?</b> Use <b>Download</b>, then send the .py file with TI's web tool, <a class="link" href="https://connectevo.ti.com" target="_blank" rel="noopener">TI Connect Evo</a>. These programs are for the TI-84 Evo only. They won't run on a TI-84 Plus CE.</p>
+  </main>
+
+  <footer>
+    <span class="x">codeX</span> // &copy; <span id="year"></span>
+    <button type="button" class="copy-link" id="copyLink">copy link</button>
+  </footer>
+
+  <script src="assets/evo-link.js?v=2"></script>
+  <script>
+    // =====================================================
+    //  FORMULA LIST
+    //  To add one: put NAME.py in calc/formulas/ (NAME = 1-8 letters/numbers,
+    //  starting with a letter), then add an entry below.
+    // =====================================================
+    const FORMULAS = [
+      { name: "QUAD", what: "Quadratic formula", eq: "x = (-b ± √(b²-4ac)) / 2a",
+        desc: "Solves ax²+bx+c=0. Shows the discriminant and both roots, including complex ones." },
+      { name: "DISTMID", what: "Distance, midpoint & slope", eq: "d = √((x₂-x₁)²+(y₂-y₁)²)",
+        desc: "Enter two points. Get the distance, the midpoint, the slope and the line through them." },
+      { name: "PYTHAG", what: "Pythagorean theorem", eq: "a² + b² = c²",
+        desc: "Enter two sides and 0 for the one you want. Finds the missing side." },
+      { name: "AREA", what: "Area & perimeter", eq: "circle · rectangle · triangle · trapezoid",
+        desc: "Pick a shape from the menu, enter its sizes, get the area (and perimeter where it applies)." },
+      { name: "CIRCLE", what: "Circle equation", eq: "(x-h)² + (y-k)² = r²",
+        desc: "Enter the center and one point on the circle. Get the radius and the equation." }
+    ];
+
+    // ----- You don't need to edit below this line -----
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const supported = window.EvoLink && EvoLink.supported();
+    if (!supported) document.getElementById("nosupport").hidden = false;
+    let busy = false;
+    const list = document.getElementById("flist");
+
+    FORMULAS.forEach(f => {
+      const card = document.createElement("div");
+      card.className = "fcard";
+      card.innerHTML = `
+        <h3></h3><div class="what"></div><div class="eq"></div><p></p>
+        <div class="row">
+          <button class="fbtn send">Send</button>
+          <a class="fbtn ghost" download>Download</a>
+        </div>
+        <div class="fstatus"></div>`;
+      card.querySelector("h3").textContent = f.name;
+      card.querySelector(".what").textContent = f.what;
+      card.querySelector(".eq").textContent = f.eq;
+      card.querySelector("p").textContent = f.desc;
+      card.querySelector("a").href = `calc/formulas/${f.name}.py`;
+      const btn = card.querySelector(".send");
+      const status = card.querySelector(".fstatus");
+      const say = (msg, cls) => { status.textContent = msg; status.className = "fstatus" + (cls ? " " + cls : ""); };
+      if (!supported) btn.disabled = true;
+
+      btn.addEventListener("click", async () => {
+        if (busy) return say("Wait for the other send to finish.", "err");
+        busy = true; btn.disabled = true;
+        let link = null;
+        try {
+          say("Loading...");
+          const r = await fetch(`calc/formulas/${f.name}.py`, { cache: "no-store" });
+          if (!r.ok) throw new Error("Couldn't load the file (" + r.status + ")");
+          const variable = EvoLink._internal.pythonToEvo(f.name, new Uint8Array(await r.arrayBuffer()));
+          say("Connecting...");
+          link = await EvoLink.choose(m => say(m));
+          await link.sendVariable(variable, p => say("Sending " + Math.round(p * 100) + "%"));
+          say("Sent! Press prgm on your calc.", "ok");
+        } catch (e) {
+          if (e && e.name === "NotFoundError") say("No calculator picked. Check the cable and that it's on.", "err");
+          else if (e && e.name === "NetworkError") say("Calculator is busy. Close TI Connect Evo or other tabs using it.", "err");
+          else say("Error: " + ((e && e.message) || e), "err");
+        } finally {
+          if (link) await link.close();
+          busy = false; btn.disabled = false;
+        }
+      });
+      list.appendChild(card);
+    });
+  </script>
+  <script src="assets/copylink.js?v=1"></script>
+  <script src="assets/rain.js?v=3"></script>
+</body>
+</html>
