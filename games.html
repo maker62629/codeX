@@ -209,11 +209,19 @@
     }
 
     // =====================================================
-    //  GAME REQUESTS
-    //  Paste your form service key below to turn requests on.
-    //  Visitors never see where the request goes.
+    //  GAME REQUESTS  (sent to your Google Form in the background)
+    //  Visitors only see this codeX form, never Google or you.
+    //  Fill in GOOGLE_FORM from your form's "pre-filled link".
     // =====================================================
-    const REQUEST_KEY = "";   // Web3Forms access key goes here
+    const GOOGLE_FORM = {
+      id: "",                 // the long code between /d/e/ and /viewform
+      fields: {
+        game: "",             // entry.123456789
+        genre: "",
+        details: "",
+        nickname: ""
+      }
+    };
 
     function requestCard() {
       const card = document.createElement("button");
@@ -248,26 +256,21 @@
       const data = Object.fromEntries(new FormData(reqForm));
       if (data.botcheck) return;                 // spam bots fill hidden fields
       const btn = reqForm.querySelector("button[type=submit]");
-      if (!REQUEST_KEY) {
+      if (!GOOGLE_FORM.id || !GOOGLE_FORM.fields.game) {
         reqMsg.textContent = "> requests aren't open yet. check back soon.";
         reqMsg.className = "req-msg bad";
         return;
       }
       btn.disabled = true; btn.textContent = "Sending...";
       try {
-        const res = await fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({
-            access_key: REQUEST_KEY,
-            subject: "codeX game request: " + data.game,
-            from_name: "codeX requests",
-            game: data.game, genre: data.genre, details: data.details,
-            nickname: data.nickname || "(none)"
-          })
+        const body = new URLSearchParams();
+        for (const [name, entry] of Object.entries(GOOGLE_FORM.fields)) {
+          if (entry) body.append(entry, data[name] || "");
+        }
+        // Google doesn't let other sites read its reply, so "no-cors" sends it blind.
+        await fetch("https://docs.google.com/forms/d/e/" + GOOGLE_FORM.id + "/formResponse", {
+          method: "POST", mode: "no-cors", body
         });
-        const out = await res.json();
-        if (!out.success) throw new Error(out.message || "failed");
         reqForm.reset(); reqForm.hidden = true;
         reqMsg.textContent = "> request received. it's in the queue.";
         reqMsg.className = "req-msg good";
