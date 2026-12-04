@@ -6,7 +6,7 @@
   <title>Play | codeX</title>
   <meta name="theme-color" content="#000000">
   <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="stylesheet" href="assets/style.css?v=6">
+  <link rel="stylesheet" href="assets/style.css?v=7">
 </head>
 <body class="play">
   <div class="play-bar">
@@ -17,10 +17,10 @@
   </div>
   <div id="stage"></div>
 
-  <script src="assets/catalog.js?v=4"></script>
+  <script src="assets/catalog.js?v=5"></script>
   <script>
     // Plays one game from assets/catalog.js: play.html?g=<id>
-    const SOURCES = { gm: "via GameMonetize", os: "open source" };
+    const SOURCES = { gm: "via GameMonetize (network test)", os: "open source" };
     const id = new URLSearchParams(location.search).get("g");
     const game = (window.CATALOG || []).find(g => g.id === id);
     const stage = document.getElementById("stage");
@@ -33,6 +33,31 @@
       document.title = game.t + " | codeX";
       titleEl.textContent = game.t;
       document.getElementById("src").textContent = SOURCES[game.s] + (game.lic ? " · " + game.lic : "");
+      start(game);
+    }
+
+    // Games from another site: check the server answers first, so a blocked
+    // network shows a clear note instead of "The connection was reset".
+    function canReach(url, ms) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      return fetch(url, { mode: "no-cors", cache: "no-store", signal: ctrl.signal })
+        .then(() => true, () => false)
+        .finally(() => clearTimeout(timer));
+    }
+
+    async function start(game) {
+      if (game.s !== "os") {
+        stage.innerHTML = '<p class="play-missing">&gt; checking if this game\'s server can be reached…</p>';
+        if (!(await canReach(game.u, 10000))) {
+          const host = new URL(game.u).host;
+          stage.innerHTML = '<div class="play-missing play-blocked">&gt; this game can\'t load on this network.<br>' +
+            'its server (<code>' + host + '</code>) didn\'t answer, so your network is probably blocking it.<br>' +
+            'every game outside the Network Test spot is hosted on codeX, so those still work. <a href="games.html" style="color:var(--cyan)">back to the stash</a></div>';
+          return;
+        }
+        stage.innerHTML = "";
+      }
       let url = game.u;
       // GameDistribution asks embedders to pass the page the game is shown on.
       if (game.s === "gd") url += (url.includes("?") ? "&" : "?") + "gd_sdk_referrer_url=" + encodeURIComponent(location.href);

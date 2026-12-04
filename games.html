@@ -6,7 +6,7 @@
   <title>Games | codeX</title>
   <meta name="theme-color" content="#000000">
   <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="stylesheet" href="assets/style.css?v=6">
+  <link rel="stylesheet" href="assets/style.css?v=7">
 </head>
 <body>
   <canvas id="rain"></canvas>
@@ -61,7 +61,7 @@
     <button type="button" class="copy-link" id="copyLink">copy link</button>
   </footer>
 
-  <script src="assets/catalog.js?v=4"></script>
+  <script src="assets/catalog.js?v=5"></script>
   <script>
     // =====================================================
     //  YOUR GAMES LIST
@@ -156,7 +156,11 @@
     // Every game above shows in the gold "Made by the Developer" category.
     // The big catalog (embedded + open-source games) lives in assets/catalog.js.
     const DEV = "Made by the Developer";
-    const CATALOG = window.CATALOG || [];
+    const ALL = window.CATALOG || [];
+    // Test games (third-party embeds) only show in their own "Network Test" spot
+    const CATALOG = ALL.filter(g => !g.test);
+    const TESTS = ALL.filter(g => g.test);
+    const TEST = "Network Test";
     const SOURCES = { gm: "via GameMonetize", os: "open source" };
     const grid = document.getElementById("grid");
     const filtersEl = document.getElementById("filters");
@@ -171,12 +175,13 @@
     const chips = [
       { name: DEV, n: GAMES.length, gold: true },
       { name: "All", n: GAMES.length + CATALOG.length },
-      ...Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ name, n }))
+      ...Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ name, n })),
+      ...(TESTS.length ? [{ name: TEST, n: TESTS.length, test: true }] : [])
     ];
     chips.forEach(c => {
       const chip = document.createElement("button");
-      chip.className = "chip" + (c.gold ? " gold" : "") + (c.name === activeGenre ? " active" : "");
-      chip.innerHTML = (c.gold ? "★ " : "") + esc(c.name) + "<small>" + c.n + "</small>";
+      chip.className = "chip" + (c.gold ? " gold" : "") + (c.test ? " test" : "") + (c.name === activeGenre ? " active" : "");
+      chip.innerHTML = (c.gold ? "★ " : c.test ? "⚠ " : "") + esc(c.name) + "<small>" + c.n + "</small>";
       chip.addEventListener("click", () => {
         activeGenre = c.name;
         document.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === chip));
@@ -203,10 +208,10 @@
 
     function catalogCard(g, i) {
       const card = document.createElement("a");
-      card.className = "card";
+      card.className = "card" + (g.test ? " test" : "");
       card.href = "play.html?g=" + encodeURIComponent(g.id);
       card.innerHTML = `
-        <span class="lot">LOT #${String(i + 1).padStart(3, "0")}</span>
+        <span class="lot">${g.test ? "⚠ TEST" : "LOT #" + String(i + 1).padStart(3, "0")}</span>
         <div class="thumb has-img"><img loading="lazy" decoding="async" alt="" src="${esc(g.img)}"></div>
         <div class="card-body">
           <span class="tag">${esc(g.c)}</span>
@@ -234,7 +239,8 @@
       const q = searchEl.value.trim().toLowerCase();
       const showDev = activeGenre === "All" || activeGenre === DEV;
       const dev = showDev ? GAMES.filter(g => (g.title + " " + g.genre + " " + g.description).toLowerCase().includes(q)) : [];
-      const cat = activeGenre === DEV ? [] : CATALOG.filter(g =>
+      const tests = (activeGenre === "All" || activeGenre === TEST) ? TESTS.filter(g => (g.t + " " + g.d).toLowerCase().includes(q)) : [];
+      const cat = (activeGenre === DEV || activeGenre === TEST) ? [] : CATALOG.filter(g =>
         (activeGenre === "All" || g.c === activeGenre) &&
         (g.t + " " + g.c + " " + g.d).toLowerCase().includes(q)
       );
@@ -248,7 +254,13 @@
         if (activeGenre === "All") frag.appendChild(head("The Catalog", "// " + cat.length + " games"));
         cat.forEach(g => frag.appendChild(catalogCard(g, CATALOG.indexOf(g))));
       }
-      if (!dev.length && !cat.length) {
+      if (tests.length) {
+        const th = head("⚠ " + TEST, "// these games load from another site. if your network blocks it, they show a note instead");
+        th.classList.add("test");
+        frag.appendChild(th);
+        tests.forEach(g => frag.appendChild(catalogCard(g, 0)));
+      }
+      if (!dev.length && !cat.length && !tests.length) {
         const p = document.createElement("p");
         p.className = "empty";
         p.innerHTML = "&gt; nothing in stock matching that. try again.";

@@ -1,5 +1,5 @@
 // Open-source games hosted on codeX itself (each folder in games/os-* keeps its licence file).
-// s: os = open source.
+// s: os = open source, gm = GameMonetize embed (test: true = only in the Network Test spot).
 window.CATALOG = [{"id": "os0","t": "2048","c": "Puzzle","d": "Slide numbered tiles and merge them to reach 2048.","u": "games/os-2048/","img": "games/os-2048/cover.jpg","s": "os","lic": "MIT"},
 {"id": "os1","t": "Hextris","c": "Puzzle","d": "Rotate a hexagon to stack falling coloured blocks into matches.","u": "games/os-hextris/","img": "games/os-hextris/cover.jpg","s": "os","lic": "GPL-3.0"},
 {"id": "os2","t": "A Dark Room","c": "Adventure","d": "A text adventure that starts with a cold room and grows into a whole world.","u": "games/os-a-dark-room/","img": "games/os-a-dark-room/cover.jpg","s": "os","lic": "MPL-2.0"},
@@ -30,4 +30,7 @@ window.CATALOG = [{"id": "os0","t": "2048","c": "Puzzle","d": "Slide numbered ti
 {"id": "os203","t": "Sudoku","c": "Puzzle","d": "Fill the 9x9 grid. Four difficulty levels and a timer.","u": "games/os-sudoku/","img": "games/os-sudoku/cover.jpg","s": "os","lic": "MIT"},
 {"id": "os204","t": "Checkers","c": "Strategy","d": "Classic checkers (draughts) for two players on one screen.","u": "games/os-checkers/","img": "games/os-checkers/cover.jpg","s": "os","lic": "MIT"},
 {"id": "os205","t": "Tic-Tac-Toe","c": "Strategy","d": "Three in a row against a bot with easy, medium and hard modes.","u": "games/os-tic-tac-toe/","img": "games/os-tic-tac-toe/cover.jpg","s": "os","lic": "MIT"},
-{"id": "os206","t": "Word Guess","c": "Puzzle","d": "Guess the hidden five-letter word in six tries.","u": "games/os-word-guess/","img": "games/os-word-guess/cover.jpg","s": "os","lic": "MIT"}];
+{"id": "os206","t": "Word Guess","c": "Puzzle","d": "Guess the hidden five-letter word in six tries.","u": "games/os-word-guess/","img": "games/os-word-guess/cover.jpg","s": "os","lic": "MIT"},
+{"id": "gm94675", "t": "Bathroom Blitz!", "c": "Network Test", "d": "Race around and clean up the bathroom before time runs out.", "u": "https://html5.gamemonetize.co/9oa8ypay0fiurim787qsf3i7h6h913ki/", "img": "https://img.gamemonetize.com/9oa8ypay0fiurim787qsf3i7h6h913ki/512x384.jpg", "s": "gm", "test": true},
+{"id": "gm88300", "t": "3D Mini Tennis", "c": "Network Test", "d": "Quick 3D tennis matches against a bot.", "u": "https://html5.gamemonetize.co/18gh8vzgkk1xhfy4y2t6c1vbifnaki1p/", "img": "https://img.gamemonetize.com/18gh8vzgkk1xhfy4y2t6c1vbifnaki1p/512x384.jpg", "s": "gm", "test": true},
+{"id": "gm89521", "t": "Mow It All", "c": "Network Test", "d": "Mow every patch of grass on each lawn.", "u": "https://html5.gamemonetize.co/2q6o4bxnocxgdur56w35018iv6em01j6/", "img": "https://img.gamemonetize.com/2q6o4bxnocxgdur56w35018iv6em01j6/512x384.jpg", "s": "gm", "test": true}];
