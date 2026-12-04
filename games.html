@@ -6,7 +6,7 @@
   <title>Games | codeX</title>
   <meta name="theme-color" content="#000000">
   <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="stylesheet" href="assets/style.css?v=4">
+  <link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
   <canvas id="rain"></canvas>
@@ -59,6 +59,7 @@
     <span class="x">codeX</span> // &copy; <span id="year"></span>
   </footer>
 
+  <script src="assets/catalog.js?v=1"></script>
   <script>
     // =====================================================
     //  YOUR GAMES LIST
@@ -125,62 +126,135 @@
         genre: "Clicker",
         image: "games/donut-clicker/cover.jpg",
         description: "Click donuts, buy upgrades, hire chefs, and build a donut empire."
+      },
+      {
+        title: "F1 2026 Poly Edition",
+        folder: "f1-poly",
+        genre: "Racing",
+        image: "games/f1-poly/cover.jpg",
+        description: "Low-poly 3D Formula racing. Pick a team, set your laps and chase lap records on every track."
+      },
+      {
+        title: "Trade Theory",
+        folder: "trade-theory",
+        genre: "Simulator",
+        image: "games/trade-theory/cover.jpg",
+        description: "Stock market trading game with live charts, indicators and rival AI traders. All companies are fictional."
+      },
+      {
+        title: "Chip Rush",
+        folder: "chip-rush",
+        genre: "Casino",
+        image: "games/chip-rush/cover.jpg",
+        description: "Play-money casino: Crash, Mines, Plinko and Dice. No real money, just chips."
       }
     ];
 
     // ----- You don't need to edit below this line -----
+    // Every game above shows in the gold "Made by the Developer" category.
+    // The big catalog (embedded + open-source games) lives in assets/catalog.js.
+    const DEV = "Made by the Developer";
+    const CATALOG = window.CATALOG || [];
+    const SOURCES = { gm: "via GameMonetize", gd: "via GameDistribution", os: "open source" };
     const grid = document.getElementById("grid");
     const filtersEl = document.getElementById("filters");
     const searchEl = document.getElementById("search");
     let activeGenre = "All";
 
-    const genres = ["All", ...new Set(GAMES.filter(g => !g.soon).map(g => g.genre))];
-    genres.forEach(genre => {
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    // Chips: gold developer chip first, then All, then catalog categories by size
+    const counts = {};
+    CATALOG.forEach(g => counts[g.c] = (counts[g.c] || 0) + 1);
+    const chips = [
+      { name: DEV, n: GAMES.length, gold: true },
+      { name: "All", n: GAMES.length + CATALOG.length },
+      ...Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ name, n }))
+    ];
+    chips.forEach(c => {
       const chip = document.createElement("button");
-      chip.className = "chip" + (genre === "All" ? " active" : "");
-      chip.textContent = genre;
+      chip.className = "chip" + (c.gold ? " gold" : "") + (c.name === activeGenre ? " active" : "");
+      chip.innerHTML = (c.gold ? "★ " : "") + esc(c.name) + "<small>" + c.n + "</small>";
       chip.addEventListener("click", () => {
-        activeGenre = genre;
-        document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === chip));
+        activeGenre = c.name;
+        document.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === chip));
         render();
       });
       filtersEl.appendChild(chip);
     });
 
+    function devCard(g, i) {
+      const card = document.createElement("a");
+      card.className = "card dev";
+      card.href = "games/" + g.folder + "/";
+      card.innerHTML = `
+        <span class="lot">★ DEV #${String(i + 1).padStart(2, "0")}</span>
+        <div class="thumb" style="background-image:url('${g.image}')"></div>
+        <div class="card-body">
+          <span class="tag">${esc(g.genre)}</span>
+          <h3>${esc(g.title)}</h3>
+          <p>${esc(g.description)}</p>
+          <span class="grab">Play →</span>
+        </div>`;
+      return card;
+    }
+
+    function catalogCard(g, i) {
+      const card = document.createElement("a");
+      card.className = "card";
+      card.href = "play.html?g=" + encodeURIComponent(g.id);
+      card.innerHTML = `
+        <span class="lot">LOT #${String(i + 1).padStart(3, "0")}</span>
+        <div class="thumb has-img"><img loading="lazy" decoding="async" alt="" src="${esc(g.img)}"></div>
+        <div class="card-body">
+          <span class="tag">${esc(g.c)}</span>
+          <h3>${esc(g.t)}</h3>
+          <p>${esc(g.d)}</p>
+          <span class="src-line">${SOURCES[g.s] || ""}</span>
+          <span class="grab">Play →</span>
+        </div>`;
+      // If a cover image fails to load, show a plain glow instead of a broken image
+      card.querySelector("img").addEventListener("error", e => {
+        e.target.parentNode.style.background = "radial-gradient(circle at 50% 40%, #2bc4ff44, #000 75%)";
+        e.target.remove();
+      });
+      return card;
+    }
+
+    function head(text, label, gold) {
+      const h = document.createElement("div");
+      h.className = "grid-head" + (gold ? " gold" : "");
+      h.innerHTML = `<h3>${esc(text)}</h3><span class="section-label">${esc(label)}</span>`;
+      return h;
+    }
+
     function render() {
       const q = searchEl.value.trim().toLowerCase();
-      const list = GAMES.filter(g =>
-        (activeGenre === "All" || g.genre === activeGenre || g.soon) &&
-        (g.title.toLowerCase().includes(q) || g.description.toLowerCase().includes(q))
+      const showDev = activeGenre === "All" || activeGenre === DEV;
+      const dev = showDev ? GAMES.filter(g => (g.title + " " + g.genre + " " + g.description).toLowerCase().includes(q)) : [];
+      const cat = activeGenre === DEV ? [] : CATALOG.filter(g =>
+        (activeGenre === "All" || g.c === activeGenre) &&
+        (g.t + " " + g.c + " " + g.d).toLowerCase().includes(q)
       );
       grid.innerHTML = "";
-      if (list.length === 0) {
-        grid.innerHTML = '<p class="empty">&gt; nothing in stock matching that. try again.</p>';
-        grid.appendChild(comingSoonCard());
-      grid.appendChild(requestCard());
-        return;
+      const frag = document.createDocumentFragment();
+      if (dev.length) {
+        if (activeGenre === "All") frag.appendChild(head("★ " + DEV, "// " + dev.length + " originals", true));
+        dev.forEach(g => frag.appendChild(devCard(g, GAMES.indexOf(g))));
       }
-      list.forEach(g => {
-        const lotNum = "LOT #" + String(GAMES.indexOf(g) + 1).padStart(3, "0");
-        const card = document.createElement("a");
-        card.className = "card" + (g.soon ? " soon" : "");
-        if (!g.soon) card.href = "games/" + g.folder + "/";
-        const thumbStyle = g.image
-          ? `background-image:url('${g.image}')`
-          : `background:radial-gradient(circle at 50% 40%, ${g.color}55, #000 75%)`;
-        card.innerHTML = `
-          <span class="lot">${g.soon ? "INCOMING" : lotNum}</span>
-          <div class="thumb" style="${thumbStyle}">${g.image ? "" : g.emoji}</div>
-          <div class="card-body">
-            <span class="tag">${g.genre}</span>
-            <h3>${g.title}</h3>
-            <p>${g.description}</p>
-            <span class="grab">${g.soon ? "Sealed" : "Play →"}</span>
-          </div>`;
-        grid.appendChild(card);
-      });
-      grid.appendChild(comingSoonCard());
-      grid.appendChild(requestCard());
+      if (cat.length) {
+        if (activeGenre === "All") frag.appendChild(head("The Catalog", "// " + cat.length + " games"));
+        cat.forEach(g => frag.appendChild(catalogCard(g, CATALOG.indexOf(g))));
+      }
+      if (!dev.length && !cat.length) {
+        const p = document.createElement("p");
+        p.className = "empty";
+        p.innerHTML = "&gt; nothing in stock matching that. try again.";
+        frag.appendChild(p);
+      }
+      frag.appendChild(comingSoonCard());
+      frag.appendChild(requestCard());
+      grid.appendChild(frag);
     }
 
     // Always-on "Coming soon" card at the end of the stash

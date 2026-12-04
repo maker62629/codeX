@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Play | codeX</title>
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="assets/style.css?v=5">
+</head>
+<body class="play">
+  <div class="play-bar">
+    <a href="games.html">&lt; stash</a>
+    <h1 id="title">Loading…</h1>
+    <span class="src-line" id="src"></span>
+    <button type="button" id="full">fullscreen</button>
+  </div>
+  <div id="stage"></div>
+
+  <script src="assets/catalog.js?v=1"></script>
+  <script>
+    // Plays one game from assets/catalog.js: play.html?g=<id>
+    const SOURCES = { gm: "via GameMonetize", gd: "via GameDistribution", os: "open source" };
+    const id = new URLSearchParams(location.search).get("g");
+    const game = (window.CATALOG || []).find(g => g.id === id);
+    const stage = document.getElementById("stage");
+    const titleEl = document.getElementById("title");
+
+    if (!game) {
+      titleEl.textContent = "Game not found";
+      stage.innerHTML = '<p class="play-missing">&gt; that game isn\'t in the stash. <a href="games.html" style="color:var(--cyan)">go back</a></p>';
+    } else {
+      document.title = game.t + " | codeX";
+      titleEl.textContent = game.t;
+      document.getElementById("src").textContent = SOURCES[game.s] + (game.lic ? " · " + game.lic : "");
+      let url = game.u;
+      // GameDistribution asks embedders to pass the page the game is shown on.
+      if (game.s === "gd") url += (url.includes("?") ? "&" : "?") + "gd_sdk_referrer_url=" + encodeURIComponent(location.href);
+      const frame = document.createElement("iframe");
+      frame.className = "play-frame";
+      frame.src = url;
+      frame.title = game.t;
+      frame.allow = "autoplay; fullscreen; gamepad; accelerometer; gyroscope";
+      frame.allowFullscreen = true;
+      stage.appendChild(frame);
+      document.getElementById("full").addEventListener("click", () => {
+        (frame.requestFullscreen || frame.webkitRequestFullscreen || (() => {})).call(frame);
+      });
+      frame.focus();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trade Theory</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#131722;--p:#1e222d;--p2:#2a2e39;--b:#2a2e39;--b2:#363a45;--t:#d1d4dc;--m:#787b86;--g:#26a69a;--r:#ef5350;--bl:#2962ff;--y:#f7c948;--o:#ff9800}
+html,body{height:100%;background:var(--bg);color:var(--t);font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",sans-serif;overflow:hidden}
+button{font:inherit;color:var(--t);background:var(--p2);border:1px solid var(--b2);border-radius:4px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+button:hover{background:#363a45;color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.pri{background:var(--bl);border-color:var(--bl);color:#fff}
+button.pri:hover{background:#1e53e5}
+button.on{background:#2962ff2e;border-color:var(--bl);color:#fff}
+button.gbtn{background:var(--g);border-color:var(--g);color:#fff}
+button.rbtn{background:var(--r);border-color:var(--r);color:#fff}
+button.sm{padding:2px 7px;font-size:12px}
+input,select{font:inherit;color:var(--t);background:var(--bg);border:1px solid var(--b2);border-radius:4px;padding:5px 7px;outline:none;min-width:0}
+input:focus,select:focus{border-color:var(--bl)}
+input[type=checkbox]{accent-color:var(--bl)}
+.up{color:var(--g)}.dn{color:var(--r)}.mut{color:var(--m)}.yel{color:var(--y)}
+b{font-weight:600}
+h2{font-size:20px;margin-bottom:12px;color:#fff}
+h3{font-size:15px;margin:10px 0 6px;color:#fff}
+h4{font-size:13px;margin:12px 0 6px;color:var(--m);text-transform:uppercase;letter-spacing:.5px}
+p{margin:6px 0;line-height:1.45}
+.big{font-size:15px}
+.badge{display:inline-block;background:var(--bl);color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;margin-left:4px;vertical-align:middle}
+.tag{display:inline-block;background:var(--p2);color:var(--m);font-size:11px;padding:1px 6px;border-radius:3px}
+/* ---------- LAYOUT ---------- */
+#app{display:grid;grid-template-rows:46px 26px 1fr;height:100vh;visibility:hidden}
+#topbar{display:flex;align-items:center;gap:10px;padding:0 10px;background:var(--p);border-bottom:1px solid var(--b);white-space:nowrap;overflow:hidden}
+.logo{font-weight:800;font-size:16px;letter-spacing:.2px;color:#fff;cursor:pointer}
+.logo b{color:var(--bl);font-weight:800}
+.sep{width:1px;height:24px;background:var(--b2)}
+.grow{flex:1}
+#hdr{display:flex;align-items:baseline;gap:8px;min-width:0}
+#hdr .s{font-weight:700;font-size:15px;color:#fff}
+#hdr .n{color:var(--m);max-width:180px;overflow:hidden;text-overflow:ellipsis}
+#hdr .p{font-weight:700;font-size:15px}
+#tfs{display:flex;gap:2px}
+#tfs button,#speeds button{border:none;background:none;padding:4px 8px}
+#tfs button.on,#speeds button.on{background:#2962ff2e;color:#fff}
+.dd{position:relative}
+.ddm{display:none;position:absolute;top:30px;left:0;background:var(--p);border:1px solid var(--b2);border-radius:6px;padding:6px;z-index:30;min-width:210px;box-shadow:0 8px 24px #0008}
+.ddm.open{display:block}
+.ddm label{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:4px;cursor:pointer}
+.ddm label:hover{background:var(--p2)}
+.dot{width:10px;height:3px;border-radius:2px;display:inline-block}
+#goal{font-size:12px;display:flex;align-items:center;gap:8px}
+#goal .bar{width:90px;height:6px;background:var(--p2);border-radius:3px;overflow:hidden}
+#goal .bar i{display:block;height:100%;background:var(--bl)}
+#date{color:var(--m);font-size:12px;text-align:right;line-height:1.2}
+#nw{text-align:right;line-height:1.2}
+#nw .v{font-weight:700;color:#fff;font-size:14px}
+#nw .c{font-size:11px}
+#tickerBar{overflow:hidden;background:#0d1017;border-bottom:1px solid var(--b);position:relative;font-size:12px}
+#tickerInner{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;white-space:nowrap;animation:tick 90s linear infinite;will-change:transform}
+#tickerInner span{margin-right:42px}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#body{display:grid;grid-template-columns:42px minmax(0,1fr) 330px;min-height:0}
+#toolbar{background:var(--p);border-right:1px solid var(--b);display:flex;flex-direction:column;align-items:center;padding-top:6px;gap:4px}
+#toolbar button{width:32px;height:32px;padding:0;border:none;background:none;font-size:15px;border-radius:4px}
+#toolbar button.on{background:#2962ff2e;color:#fff}
+#toolbar hr{width:24px;border:none;border-top:1px solid var(--b2);margin:4px 0}
+#center{display:grid;grid-template-rows:minmax(0,1fr) 240px;min-width:0;min-height:0}
+#chartWrap{position:relative;min-height:0;border-bottom:1px solid var(--b);overflow:hidden}
+#chart{display:block;width:100%;height:100%;cursor:crosshair}
+#legend{position:absolute;left:10px;top:6px;pointer-events:none;font-size:12px;line-height:1.6;text-shadow:0 0 4px #131722}
+#legend .l1 b{color:#fff;font-size:13px;margin-right:6px}
+#legend .k{color:var(--m);margin-left:6px}
+#bottom{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+#btabs{display:flex;gap:2px;border-bottom:1px solid var(--b);padding:0 6px;background:var(--p);overflow-x:auto;flex-shrink:0}
+#btabs button{border:none;background:none;border-bottom:2px solid transparent;border-radius:0;padding:7px 10px;color:var(--m)}
+#btabs button.on{color:#fff;border-bottom-color:var(--bl)}
+#bcontent{flex:1;overflow:auto;padding:6px 10px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:right;color:var(--m);font-weight:500;padding:4px 6px;border-bottom:1px solid var(--b);position:sticky;top:-6px;background:var(--bg)}
+td{text-align:right;padding:4px 6px;border-bottom:1px solid #1f232e}
+th:first-child,td:first-child{text-align:left}
+td.l,th.l{text-align:left}
+tr.you td{background:#2962ff18;font-weight:600}
+tr.bust td{opacity:.45;text-decoration:line-through}
+tr.clk{cursor:pointer}
+tr.clk:hover td{background:#1e222d}
+.empty{color:var(--m);padding:20px;text-align:center}
+/* ---------- RIGHT PANEL ---------- */
+#right{display:flex;flex-direction:column;border-left:1px solid var(--b);background:var(--p);min-height:0;overflow-y:auto}
+#wlWrap{display:flex;flex-direction:column;flex:1 1 auto;min-height:230px}
+#wlTabs{display:flex;border-bottom:1px solid var(--b);flex-shrink:0}
+#wlTabs button{flex:1;border:none;background:none;border-radius:0;border-bottom:2px solid transparent;padding:7px 2px;color:var(--m);font-size:12px}
+#wlTabs button.on{color:#fff;border-bottom-color:var(--bl)}
+#wl{overflow:auto;flex:1}
+.wh,.wr{display:grid;grid-template-columns:58px minmax(0,1fr) 78px 62px;gap:4px;padding:4px 10px;align-items:center}
+.wh{color:var(--m);font-size:11px;position:sticky;top:0;background:var(--p);border-bottom:1px solid var(--b);z-index:1}
+.wr{cursor:pointer;font-size:12px;border-left:2px solid transparent}
+.wr:hover{background:var(--p2)}
+.wr.sel{background:#2962ff22;border-left-color:var(--bl)}
+.wr .ws{font-weight:600;color:#fff}
+.wr .wn{color:var(--m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.wr .wp,.wr .wc,.wh .r{text-align:right}
+.wsec{padding:6px 10px 2px;font-size:10px;color:var(--m);text-transform:uppercase;letter-spacing:.6px}
+.lockmsg{padding:10px;margin:8px;background:#f7c94814;border:1px solid #f7c94844;border-radius:6px;color:var(--y);font-size:12px}
+.own{color:var(--bl);font-size:9px;margin-left:3px}
+#details{border-top:1px solid var(--b);padding:8px 10px;font-size:12px;flex-shrink:0}
+#details .dh{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+#details .dh b{font-size:14px;color:#fff}
+#details .desc{color:var(--m);font-size:11px;margin-bottom:5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:1px 12px}
+.dg div{display:flex;justify-content:space-between;padding:1px 0}
+.dg span{color:var(--m)}
+.alertrow{display:flex;gap:6px;margin-top:6px}
+.alertrow input{width:90px}
+.mpos{margin-top:6px;padding:5px 7px;background:var(--bg);border-radius:4px}
+#ticket{border-top:1px solid var(--b);padding:8px 10px;flex-shrink:0}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:7px}
+.acts button{padding:6px 0;font-weight:600}
+.acts button.buy.on{background:var(--g);border-color:var(--g)}
+.acts button.sell.on{background:var(--r);border-color:var(--r)}
+.trow{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.trow label{width:62px;color:var(--m);font-size:12px;flex-shrink:0}
+.trow input,.trow select{flex:1;width:0}
+.unit{display:flex}
+.unit button{border-radius:0;padding:4px 8px}
+.unit button:first-child{border-radius:4px 0 0 4px}.unit button:last-child{border-radius:0 4px 4px 0}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-bottom:6px}
+.quick button{font-size:11px;padding:3px 0}
+.tinfo{font-size:12px;margin-bottom:7px}
+.tinfo div{display:flex;justify-content:space-between;padding:1px 0}
+.tinfo span{color:var(--m)}
+#placeBtn{width:100%;padding:8px;font-weight:700;font-size:14px}
+#tmsg{font-size:12px;margin-top:5px;min-height:16px}
+/* ---------- MODALS ---------- */
+#overlay{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(2px)}
+.modal{background:var(--p);border:1px solid var(--b2);border-radius:10px;padding:22px 24px;max-width:540px;width:94%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px #000a}
+.modal.wide{max-width:920px}
+.modal.news h2{color:var(--y)}
+.mbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.mbtns button{padding:8px 16px}
+.mbtns button.choice{flex:1 1 100%;text-align:left;padding:10px 14px;white-space:normal}
+.mbtns button.choice:hover{border-color:var(--bl)}
+.kv{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--b);gap:12px}
+.kv span{color:var(--m)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.mail{background:var(--bg);border:1px solid var(--b2);border-radius:6px;padding:12px 14px}
+.mfrom{font-size:12px;color:var(--m)}
+.msub{font-weight:700;color:#fff;margin:6px 0 2px;font-size:15px}
+.frm{display:grid;gap:12px}
+.frm label{display:block;color:var(--m);font-size:12px;margin-bottom:5px}
+.frm input,.frm select{width:100%}
+.opts{display:grid;gap:6px}
+.opts.c2{grid-template-columns:1fr 1fr}
+.opts.c4{grid-template-columns:repeat(4,1fr)}
+.opt{border:1px solid var(--b2);border-radius:6px;padding:10px;cursor:pointer;background:var(--bg)}
+.opt:hover{border-color:#5d6170}
+.opt.on{border-color:var(--bl);background:#2962ff18}
+.opt b{color:#fff;display:block;margin-bottom:2px}
+.opt small{color:var(--m);font-size:11px;line-height:1.35;display:block}
+.lvls{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lvl{border:1px solid var(--b2);border-radius:8px;padding:12px;background:var(--bg);cursor:pointer;min-height:130px;display:flex;flex-direction:column}
+.lvl:hover{border-color:var(--bl)}
+.lvl.lock{opacity:.4;cursor:not-allowed}
+.lvl .ln{font-size:11px;color:var(--m)}
+.lvl b{color:#fff;font-size:14px}
+.lvl small{color:var(--m);font-size:11px;flex:1;margin-top:4px;line-height:1.35}
+.lvl .best{font-size:11px;color:var(--y);margin-top:6px}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.achi{border:1px solid var(--b2);border-radius:6px;padding:8px 10px;background:var(--bg);opacity:.4}
+.achi.got{opacity:1;border-color:#f7c94866}
+.achi b{color:#fff;display:block}
+.achi small{color:var(--m);font-size:11px}
+/* ---------- MAIN MENU ---------- */
+#menuScreen{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at top,#1c2440 0%,#131722 60%)}
+#menuScreen canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.35}
+.mm{position:relative;text-align:center;width:420px}
+.mm h1{font-size:52px;font-weight:800;color:#fff;letter-spacing:-1px}
+.mm h1 b{color:var(--bl)}
+.mm .sub{color:var(--m);margin-bottom:26px;font-size:14px}
+.mm button{display:block;width:100%;padding:12px;margin-bottom:8px;font-size:15px;font-weight:600}
+.mm .row{display:flex;gap:8px}
+.mm .row button{flex:1}
+/* ---------- TOASTS & TUTORIAL ---------- */
+#toasts{position:fixed;right:344px;bottom:250px;display:flex;flex-direction:column;gap:6px;z-index:45;pointer-events:none;max-width:360px}
+.toast{background:var(--p);border:1px solid var(--b2);border-left:3px solid var(--bl);padding:8px 12px;border-radius:6px;font-size:12px;box-shadow:0 6px 20px #0008;transition:opacity .4s,transform .4s;animation:tin .25s}
+.toast.good{border-left-color:var(--g)}.toast.bad{border-left-color:var(--r)}.toast.alert{border-left-color:var(--o)}.toast.ach{border-left-color:var(--y)}
+.toast.out{opacity:0;transform:translateX(20px)}
+@keyframes tin{from{opacity:0;transform:translateX(20px)}}
+#tut{position:fixed;inset:0;z-index:60;display:none}
+#tutHole{position:absolute;border-radius:6px;box-shadow:0 0 0 9999px #000c;border:2px solid var(--bl);transition:all .25s;pointer-events:none}
+#tutBox{position:absolute;width:330px;background:var(--p);border:1px solid var(--bl);border-radius:8px;padding:16px;box-shadow:0 10px 40px #000;transition:all .25s}
+#tutBox h3{margin-top:0}
+#tutBox .tb{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.news-k{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.nl{padding:5px 0;border-bottom:1px solid #1f232e;font-size:12px;display:flex;gap:10px}
+.nl .nd{color:var(--m);width:80px;flex-shrink:0}
+.acctgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.acctgrid .kv{font-size:12px}
+.loanrow{display:flex;gap:6px;margin-top:8px}
+.loanrow input{width:110px}
+.inbox .m{border:1px solid var(--b);border-radius:6px;padding:8px 10px;margin-bottom:6px;font-size:12px}
+.inbox .m .h{display:flex;justify-content:space-between;color:var(--m)}
+.inbox .m b{color:#fff}
+.ladder{display:flex;gap:3px;flex-wrap:wrap;margin:6px 0 10px}
+.ladder span{font-size:11px;padding:3px 7px;border-radius:10px;background:var(--p2);color:var(--m)}
+.ladder span.done{background:#26a69a33;color:var(--g)}
+.ladder span.cur{background:var(--bl);color:#fff}
+.pbar{height:8px;background:var(--p2);border-radius:4px;overflow:hidden;margin:4px 0}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--bl),var(--g))}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <div class="logo" title="Menu" onclick="openGameMenu()">Trade<b>Theory</b></div>
+    <div class="sep"></div>
+    <div id="hdr"></div>
+    <div class="sep"></div>
+    <div id="tfs"></div>
+    <div class="dd" id="indWrap"><button id="indBtn">ƒx Indicators ▾</button><div id="indMenu" class="ddm"></div></div>
+    <div class="grow"></div>
+    <div id="goal"></div>
+    <div id="speeds"></div>
+    <div id="date"></div>
+    <div id="nw"></div>
+    <button onclick="openGameMenu()" title="Menu">☰</button>
+  </div>
+  <div id="tickerBar"><div id="tickerInner"></div></div>
+  <div id="body">
+    <div id="toolbar">
+      <button data-tool="cursor" title="Cursor (pan & crosshair)">✛</button>
+      <button data-tool="trend" title="Trend line (click two points)">╱</button>
+      <button data-tool="hline" title="Horizontal line (click once)">―</button>
+      <button data-tool="erase" title="Eraser (click a drawing)">⌫</button>
+      <hr>
+      <button id="clearDraw" title="Clear all drawings on this chart">🗑</button>
+      <button id="resetView" title="Reset chart view">⟲</button>
+    </div>
+    <div id="center">
+      <div id="chartWrap"><canvas id="chart"></canvas><div id="legend"></div></div>
+      <div id="bottom"><div id="btabs"></div><div id="bcontent"></div></div>
+    </div>
+    <div id="right">
+      <div id="wlWrap"><div id="wlTabs"></div><div id="wl"></div></div>
+      <div id="details"></div>
+      <div id="ticket"></div>
+    </div>
+  </div>
+</div>
+<div id="menuScreen"><canvas id="menuBg"></canvas><div class="mm" id="mmInner"></div></div>
+<div id="overlay"></div>
+<div id="toasts"></div>
+<div id="tut"><div id="tutHole"></div><div id="tutBox"></div></div>
+<script>
+'use strict';
+/* =====================================================================
+   TRADE THEORY — a stock market trading game
+   Single-file HTML/CSS/JS. All companies, coins and people are fictional.
+   ===================================================================== */
+
+// ---------- CORE CONSTANTS ----------
+const TPD = 8;            // price ticks per in-game day
+const BASE_MS = 500;      // ms per tick at 1x speed  (=> 4 seconds per day)
+const HMAX = 720;         // max daily candles kept per asset
+const PRE_DAYS = 260;     // history generated before day 0
+const START = Date.UTC(2026, 0, 1);
+const SPEEDS = [0, 1, 2, 5, 10];
+const SLOT = { sandbox: 'tt_save_sandbox', career: 'tt_save_career', level: 'tt_save_level' };
+
+// ---------- SECTORS ----------
+const SECTORS = {
+  TECH: { name: 'Technology', etf: 'XTEC' },
+  SEMI: { name: 'Semiconductors & AI', etf: 'XSEM' },
+  COMM: { name: 'Communication', etf: 'XCOM' },
+  ENER: { name: 'Energy', etf: 'XENR' },
+  AUTO: { name: 'Autos & EV', etf: 'XAUT' },
+  FIN:  { name: 'Financials', etf: 'XFIN' },
+  REAL: { name: 'Real Estate', etf: 'XREL' },
+  CONS: { name: 'Consumer', etf: 'XCON' },
+  HLTH: { name: 'Healthcare', etf: 'XHLT' },
+  INDU: { name: 'Industrials', etf: 'XIND' },
+  UTIL: { name: 'Utilities', etf: 'XUTL' },
+};
+
+// [symbol, name, sector, start price, daily volatility, beta, dividend yield, description]
+const STOCKS = [
+  ['VNTR','Vantor Systems','TECH',182,0.019,1.15,0.004,'Enterprise software and cloud platforms used by big companies.'],
+  ['CBLT','Cobaltline Software','TECH',64,0.024,1.25,0,'Cybersecurity and developer tools.'],
+  ['HLXC','Helix Cloud','TECH',121,0.026,1.3,0,'Data centers and cloud hosting.'],
+  ['QNTM','Quantis Micro','SEMI',248,0.027,1.45,0.003,'Chip designer powering AI servers.'],
+  ['ARCL','Arclight AI','SEMI',96,0.034,1.6,0,'AI models and enterprise AI assistants.'],
+  ['SLCR','Silicore','SEMI',41,0.022,1.2,0.012,'Memory chips and semiconductor factories.'],
+  ['BRWV','Brightwave Media','COMM',58,0.02,1.0,0.018,'Streaming service, film studios and cable networks.'],
+  ['PLSN','Pulsenet','COMM',134,0.025,1.2,0,'Social media apps and online advertising.'],
+  ['NWEN','Northwind Energy','ENER',77,0.018,0.8,0.038,'Integrated oil and gas producer.'],
+  ['SOLN','Solenne Power','ENER',33,0.03,1.3,0,'Solar panels and home batteries.'],
+  ['RDRK','Redrock Petroleum','ENER',52,0.024,0.9,0.045,'Oil drilling and refining.'],
+  ['VOLT','Voltaro Motors','AUTO',211,0.035,1.7,0,'Electric vehicles and fast-charging networks.'],
+  ['RDGW','Ridgeway Auto','AUTO',47,0.019,1.05,0.028,'Pickup trucks, SUVs and auto parts.'],
+  ['STHL','Sterling & Hale','FIN',143,0.017,1.1,0.026,'Global investment bank.'],
+  ['GRNT','Granite Trust Bank','FIN',62,0.016,1.0,0.034,'Regional bank: checking, mortgages and loans.'],
+  ['BLPK','Bluepeak Insurance','FIN',88,0.013,0.7,0.022,'Home, auto and life insurance.'],
+  ['HBST','Harborstone REIT','REAL',39,0.014,0.8,0.055,'Owns office towers and shopping centers.'],
+  ['MRDH','Meridian Homes','REAL',71,0.022,1.2,0.012,'Builds new homes across the country.'],
+  ['KSTL','Kestrel Foods','CONS',56,0.011,0.55,0.031,'Packaged foods, cereal and snacks.'],
+  ['OKMT','Oakmont Retail','CONS',118,0.016,0.9,0.015,'Big-box stores and online shopping.'],
+  ['LMNA','Lumen Apparel','CONS',44,0.024,1.15,0,'Athletic clothing and shoes.'],
+  ['CRVX','Corvexa Pharma','HLTH',97,0.015,0.6,0.029,'Large drugmaker focused on heart and diabetes medicine.'],
+  ['GNVA','Genvia Biotech','HLTH',28,0.04,1.3,0,'Gene therapy biotech with several drugs in clinical trials.'],
+  ['ALDM','Aldermed Health','HLTH',166,0.014,0.75,0.014,'Hospitals and health insurance plans.'],
+  ['IRCL','Ironclad Industries','INDU',104,0.017,1.0,0.02,'Heavy machinery and construction equipment.'],
+  ['AVNC','Aerovance','INDU',139,0.021,1.1,0.008,'Jet engines and defense systems.'],
+  ['CLWU','Clearwater Utilities','UTIL',49,0.009,0.4,0.042,'Electric and water utility serving 6 states.'],
+];
+
+// Companies that can IPO later as you make progress
+const IPO_POOL = [
+  ['NXRA','Nexora Robotics','TECH',38,0.032,1.4,0,'Warehouse and home robots.'],
+  ['FTQM','Fathom Quantum','SEMI',22,0.045,1.7,0,'Quantum computing chips.'],
+  ['STRM','Streamline Social','COMM',31,0.035,1.3,0,'Short-video social app popular with teens.'],
+  ['HLFS','Helios Fusion','ENER',19,0.05,1.5,0,'Building the first commercial fusion power plant.'],
+  ['KNEV','Kinetic EV','AUTO',27,0.042,1.6,0,'Affordable electric cars and scooters.'],
+  ['LDGR','Ledgerly Pay','FIN',44,0.03,1.3,0,'Mobile payments and digital banking app.'],
+  ['SMTW','Summit Towers REIT','REAL',24,0.016,0.8,0.05,'Owns cell towers and data center buildings.'],
+  ['BRWH','Brewhaus Coffee','CONS',29,0.022,1.0,0.01,'Fast-growing coffee shop chain.'],
+  ['NVGN','Novagene Therapeutics','HLTH',17,0.05,1.3,0,'Biotech developing cancer vaccines.'],
+  ['ORBF','Orbital Freight','INDU',35,0.038,1.4,0,'Reusable rockets for satellite launches.'],
+  ['GRDL','Gridline Power','UTIL',21,0.013,0.5,0.035,'Battery storage for the power grid.'],
+  ['CYPH','Cypher Security','TECH',52,0.03,1.3,0,'AI-powered cyber defense.'],
+  ['ATNL','Atlas Neural','SEMI',46,0.04,1.6,0,'Brain-inspired AI processors.'],
+  ['VRDF','Verdant Farms','CONS',18,0.026,0.8,0,'Indoor vertical farming.'],
+  ['AMPB','Ampere Batteries','AUTO',33,0.036,1.5,0,'Solid-state batteries for EVs.'],
+  ['PNBO','Pinnacle Bio','HLTH',26,0.045,1.2,0,'Obesity and diabetes drug developer.'],
+];
+
+// [symbol, name, price, daily vol, beta]
+const COMMODITIES = [
+  ['GOLD','Gold (per oz)',2350,0.009,-0.15],
+  ['SLVR','Silver (per oz)',29,0.016,0.1],
+  ['OIL','Crude Oil (per barrel)',78,0.021,0.45],
+  ['NATG','Natural Gas (per MMBtu)',3.1,0.03,0.2],
+  ['WHT','Wheat (per bushel)',6.2,0.017,0.1],
+  ['CORN','Corn (per bushel)',4.6,0.015,0.1],
+  ['COPR','Copper (per lb)',4.3,0.014,0.5],
+  ['LITH','Lithium (per kg)',18,0.026,0.4],
+];
+
+// [symbol, name, price, daily vol, kind]
+const CRYPTO = [
+  ['CORE','Corecoin',64000,0.034,'major'],
+  ['VLTC','Vaultchain',3100,0.043,'major'],
+  ['PUP','Moonpup',0.042,0.1,'meme'],
+  ['FROG','Frogcoin',0.0031,0.12,'meme'],
+  ['RCAT','Rocket Cat',1.8,0.11,'meme'],
+];
+const MEME_POOL = [['NANA','Banana Coin'],['LZRH','Laser Hamster'],['TOAD','Turbo Toad'],['GOOS','Sky Goose'],['WAFL','Wafflecoin'],['DINO','Dino Bucks'],['ZAPP','Zapcoin'],['YETI','Yeti Token']];
+
+// ---------- DIFFICULTY ----------
+const DIFF = {
+  easy:   { name:'Easy',   vol:0.8,  events:0.75, crash:0.0015, bk:0,      interest:0.05, lev:2,  catchM:0.6, drift:0.0005, scoreM:0.75,
+            lose:'No losing — if you go broke you get bailed out.' },
+  normal: { name:'Normal', vol:1.0,  events:1.0,  crash:0.003,  bk:0.0005, interest:0.08, lev:2,  catchM:1.0, drift:0.00035, scoreM:1,
+            lose:'Going broke fails the level, demotes you in Career, or forces a small restart in Sandbox.' },
+  hard:   { name:'Hard',   vol:1.25, events:1.35, crash:0.005,  bk:0.0015, interest:0.12, lev:4,  catchM:1.3, drift:0.0002, scoreM:1.3,
+            lose:'Going broke is GAME OVER (save deleted).' },
+  insane: { name:'Insane', vol:1.6,  events:2.0,  crash:0.009,  bk:0.003,  interest:0.18, lev:10, catchM:1.6, drift:0.0001, scoreM:1.7,
+            lose:'Constant chaos, 10x leverage, and going broke is GAME OVER.' },
+};
+
+// ---------- RIVAL AI TRADERS ----------
+const RIVALS = [
+  { name:'Victor Crane',  strat:'momentum',  desc:'Momentum chaser. Buys whatever is ripping.' },
+  { name:'Diana Wells',   strat:'value',     desc:'Value investor. Buys beaten-down stocks.' },
+  { name:'Chad Rivers',   strat:'crypto',    desc:'Crypto bro. Leveraged coins, diamond hands.' },
+  { name:'Priya Nair',    strat:'index',     desc:'Index investor. Buys the whole market and waits.' },
+  { name:'Marcus Shaw',   strat:'short',     desc:'Short seller. Bets against overpriced stocks.' },
+  { name:'Elena Volkova', strat:'quant',     desc:'Quant. Trades moving-average crossovers.' },
+  { name:'Tommy Briggs',  strat:'yolo',      desc:'YOLO gambler. All-in on one pick with max leverage.' },
+  { name:'Walter Greer',  strat:'dividend',  desc:'Dividend hunter. Loves steady payers.' },
+  { name:'Sofia Ramirez', strat:'day',       desc:'Day trader. In and out every single day.' },
+  { name:'Jin Park',      strat:'commodity', desc:'Commodity trader. Gold, oil and grains.' },
+];
+
+// ---------- CAREER ----------
+const FIRMS = {
+  bank:    { name:'Sterling & Hale',      type:'Big Wall Street bank', boss:'Margaret Hale', bonusM:1.25, gainM:1.0,  levShift:0,  catchM:1.0, shadyM:0.6, clientM:0.8,
+             desc:'Old, powerful and strict. Bigger promotion bonuses and fewer shady offers.' },
+  startup: { name:'Northbeam Capital',    type:'Scrappy startup fund', boss:'Dev Malhotra',  bonusM:0.85, gainM:0.85, levShift:-2, catchM:1.0, shadyM:1.0, clientM:1.0,
+             desc:'Small team, big risks. Easier promotions and leverage unlocks 2 ranks early.' },
+  own:     { name:null,                   type:'Your own firm',        boss:null,            bonusM:0.6,  gainM:0.9,  levShift:-1, catchM:1.0, shadyM:0.8, clientM:2.0,
+             desc:'Start solo. Smaller bonuses, but lots of clients bring you money.' },
+  shady:   { name:'Brookline Securities', type:'Shady brokerage',      boss:'Rocco Vance',   bonusM:1.5,  gainM:1.0,  levShift:-1, catchM:1.5, shadyM:2.2, clientM:1.0,
+             desc:'Wolf-of-Wall-Street vibes. Huge bonuses, constant temptations, higher risk of investigation.' },
+};
+const CAREER_START = 5000;
+const RANKS = [
+  { t:'Intern',            gain:0.30, bonus:0 },
+  { t:'Junior Analyst',    gain:0.30, bonus:5000 },
+  { t:'Analyst',           gain:0.35, bonus:10000 },
+  { t:'Senior Analyst',    gain:0.35, bonus:20000 },
+  { t:'Associate',         gain:0.40, bonus:40000 },
+  { t:'Trader',            gain:0.40, bonus:75000 },
+  { t:'Senior Trader',     gain:0.45, bonus:150000 },
+  { t:'Portfolio Manager', gain:0.45, bonus:300000 },
+  { t:'Fund Manager',      gain:0.50, bonus:600000 },
+  { t:'Managing Director', gain:0.50, bonus:1200000 },
+  { t:'Partner',           gain:0.50, bonus:2500000 },
+  { t:'CEO',               gain:null, bonus:5000000 },
+];
+const UNLOCK_NAMES = { etf:'ETFs', limit:'Limit & stop orders + price alerts', commodity:'Commodities', short:'Short selling', loan:'Margin loans (leverage)', crypto:'Crypto' };
+const CLIENT_NAMES = ['Dr. Alan Pierce','The Whitfield Family','Coach Ray Dunn','Linda Okafor','Grandview Pension Fund','Jasper & Co. Bakery','Rev. Thomas Hale','Nina Castellano','The Brennan Trust','Marcy Lindqvist','Oakridge Dental Group','Hector Villanueva'];
+
+// ---------- CHALLENGE LEVELS ----------
+const LEVELS = [
+  { id:1, name:'First Steps', cash:10000, target:12000, days:45, chaos:1.2,
+    desc:'Turn $10,000 into $12,000. Earnings season is about to start. Stocks and ETFs only.',
+    allow:{ types:['stock','etf'] }, events:[[3,'earnSeason'],[15,'sectorNews'],[30,'sectorNews']] },
+  { id:2, name:'Bear Trap', cash:10000, target:13000, days:50, chaos:1.3,
+    desc:'A bear market is coming. Only short selling is allowed. Turn $10,000 into $13,000.',
+    allow:{ types:['stock','etf'], actions:['short','cover'] }, events:[[2,'bear'],[26,'squeeze']] },
+  { id:3, name:'Tech Bubble', cash:25000, target:36000, days:60, chaos:1.3,
+    desc:'Only Technology and Semiconductor stocks (and their ETFs). Ride the bubble, but get out before it pops. $25,000 → $36,000.',
+    allow:{ types:['stock','etf'], sectors:['TECH','SEMI'] }, events:[[4,'bubble:SEMI'],[6,'bubble:TECH']] },
+  { id:4, name:'Rival Showdown', cash:50000, target:65000, days:60, chaos:1.4, rival:'Victor Crane',
+    desc:'Reach $65,000 from $50,000 AND have a better return than Victor Crane. A crash is coming.',
+    events:[[15,'crash'],[40,'boom']] },
+  { id:5, name:'Crypto Winter', cash:5000, target:10000, days:45, chaos:1.6,
+    desc:'Crypto only. Rug pulls and meme pumps everywhere. $5,000 → $10,000.',
+    allow:{ types:['crypto'] }, events:[[5,'cryptoCrash'],[12,'memePump'],[20,'rug'],[28,'memePump'],[35,'cryptoBoom']] },
+  { id:6, name:'Commodity Crunch', cash:20000, target:28000, days:60, chaos:1.5,
+    desc:'Commodities and ETFs only. Supply shocks are coming. $20,000 → $28,000.',
+    allow:{ types:['commodity','etf'] }, events:[[5,'macro:OPEC'],[18,'macro:drought'],[30,'macro:EV'],[42,'macro:geo']] },
+  { id:7, name:'Squeeze Play', cash:15000, target:30000, days:45, chaos:1.4, rival:'Marcus Shaw',
+    desc:'Heavily shorted stocks are about to explode. Double your $15,000 AND beat short-seller Marcus Shaw.',
+    events:[[4,'squeeze'],[14,'squeeze'],[24,'squeeze'],[34,'squeeze']] },
+  { id:8, name:'The Big One', cash:100000, target:150000, days:90, chaos:1.6, rivalTop:true,
+    desc:'A historic crash is coming. Everything is unlocked. Turn $100,000 into $150,000 and be #1 on the leaderboard.',
+    events:[[10,'bubble:SEMI'],[30,'bigcrash'],[55,'squeeze'],[70,'boom']] },
+];
+
+// ---------- NEWS ----------
+const GOOD_NEWS = ['{n} wins a major government contract','{n} announces a $5 billion stock buyback','{n} raises its full-year forecast',
+  'Analysts upgrade {n} to Strong Buy','{n} unveils a hit new product','{n} expands into fast-growing overseas markets',
+  '{n} CEO buys $10 million of shares','{n} signs a partnership with a Fortune 50 company','{n} wins a landmark lawsuit'];
+const BAD_NEWS = ['{n} CEO resigns unexpectedly','{n} faces a federal investigation','{n} cuts its full-year forecast',
+  'Analysts downgrade {n} to Sell','{n} hit with a massive class-action lawsuit','{n} reports a major data breach',
+  '{n} recalls products after safety complaints','Short seller publishes a report attacking {n}','{n} loses its biggest customer'];
+const SECTOR_GOOD = {
+  HLTH:['FDA approves {n}\'s new drug','{n} drug trial shows breakthrough results'], AUTO:['{n} deliveries smash expectations'],
+  SEMI:['{n} unveils a faster AI chip','{n} lands a huge AI data center order'], ENER:['{n} lands a record-breaking energy contract'],
+  TECH:['{n} signs a record cloud contract'], COMM:['{n} subscriber growth explodes'], REAL:['{n} sells properties at a big profit'],
+  FIN:['{n} profits soar on trading revenue'], CONS:['{n} same-store sales jump 12%'], INDU:['{n} wins a $20B defense contract'], UTIL:['{n} gets approval for a rate increase'] };
+const SECTOR_BAD = {
+  HLTH:['{n} drug trial fails','FDA rejects {n}\'s drug application'], AUTO:['{n} recalls 400,000 vehicles','{n} factory fire halts production'],
+  SEMI:['{n} chip shipments delayed by defects'], ENER:['{n} plant outage triggers costly repairs'], TECH:['{n} suffers a 2-day global outage'],
+  COMM:['{n} loses millions of users'], REAL:['{n} tenants break leases'], FIN:['{n} takes big losses on bad loans'],
+  CONS:['{n} sales slump as shoppers cut back'], INDU:['{n} jet engine grounded by regulators'], UTIL:['{n} hit by storm damage costs'] };
+const SECTOR_NEWS_GOOD = ['{s} stocks rally on strong demand','Investors rotate into {s} shares','Top analysts upgrade the {s} sector'];
+const SECTOR_NEWS_BAD = ['{s} stocks slide on a weak outlook','Investors dump {s} shares','New regulations hit the {s} sector'];
+const CRYPTO_GOOD = ['Crypto adoption hits record highs','A major retailer starts accepting Corecoin','Crypto funds see record inflows'];
+const CRYPTO_BAD = ['Crypto lender freezes withdrawals','Regulators sue a large crypto exchange','Whales dump coins as crypto sentiment sours'];
+
+// Market-wide news: fx targets = 'MKT' | 'SEC:XXX' | 'SYM:XXX' | 'CRY'
+const MACRO = [
+  { t:'Central bank raises interest rates by 0.5%', fx:[['MKT',-0.02],['SEC:REAL',-0.04],['SEC:FIN',0.02],['SEC:UTIL',-0.02],['SYM:GOLD',-0.015],['CRY',-0.05]] },
+  { t:'Central bank cuts interest rates', fx:[['MKT',0.025],['SEC:REAL',0.04],['SEC:TECH',0.02],['CRY',0.06],['SYM:GOLD',0.01]] },
+  { t:'Jobs report smashes expectations', fx:[['MKT',0.015],['SEC:CONS',0.02]] },
+  { t:'Inflation comes in hotter than expected', fx:[['MKT',-0.02],['SYM:GOLD',0.025],['SYM:SLVR',0.03],['SEC:CONS',-0.02]] },
+  { k:'OPEC', t:'Oil cartel announces a surprise production cut', fx:[['SYM:OIL',0.12],['SEC:ENER',0.05],['SEC:AUTO',-0.02],['SEC:INDU',-0.01]] },
+  { t:'Oil glut: tankers pile up offshore', fx:[['SYM:OIL',-0.08],['SEC:ENER',-0.035]] },
+  { k:'drought', t:'Severe drought hits the farm belt', fx:[['SYM:WHT',0.14],['SYM:CORN',0.16],['SEC:CONS',-0.015]] },
+  { t:'Record harvest expected this year', fx:[['SYM:WHT',-0.07],['SYM:CORN',-0.08]] },
+  { k:'EV', t:'EV sales hit an all-time high', fx:[['SYM:LITH',0.14],['SYM:COPR',0.07],['SYM:VOLT',0.06],['SEC:AUTO',0.02]] },
+  { t:'Major mine strike disrupts copper supply', fx:[['SYM:COPR',0.08],['SEC:INDU',-0.01]] },
+  { t:'Cold snap sends heating demand soaring', fx:[['SYM:NATG',0.15],['SEC:UTIL',0.02]] },
+  { t:'Mild winter forecast weighs on natural gas', fx:[['SYM:NATG',-0.12]] },
+  { t:'Breakthrough AI model stuns the tech world', fx:[['SEC:SEMI',0.06],['SEC:TECH',0.03]] },
+  { t:'New chip export restrictions announced', fx:[['SEC:SEMI',-0.06]] },
+  { t:'Government passes a huge infrastructure bill', fx:[['SEC:INDU',0.05],['SYM:COPR',0.04],['SEC:UTIL',0.02]] },
+  { t:'Housing starts fall to a 3-year low', fx:[['SEC:REAL',-0.04]] },
+  { t:'Consumer confidence surges', fx:[['SEC:CONS',0.03],['MKT',0.01]] },
+  { t:'Trade war fears rattle markets', fx:[['MKT',-0.03],['SEC:INDU',-0.03],['SYM:GOLD',0.02],['SYM:CORN',-0.04]] },
+  { k:'geo', t:'Geopolitical tensions flare overseas', fx:[['MKT',-0.025],['SYM:OIL',0.09],['SYM:GOLD',0.05],['SYM:NATG',0.08],['SYM:WHT',0.06]] },
+  { t:'Crypto regulation crackdown announced', fx:[['CRY',-0.15]] },
+  { t:'Major bank launches crypto trading for clients', fx:[['CRY',0.14],['SEC:FIN',0.01]] },
+  { t:'Crypto exchange hacked, $400 million stolen', fx:[['CRY',-0.12]] },
+  { t:'Drug pricing reform bill passes', fx:[['SEC:HLTH',-0.04]] },
+  { t:'Bank stress test results come back strong', fx:[['SEC:FIN',0.03]] },
+  { t:'Central banks go on a gold-buying spree', fx:[['SYM:GOLD',0.05],['SYM:SLVR',0.06]] },
+];
+
+// ---------- ACHIEVEMENTS ----------
+const ACH = [
+  ['first_trade','First Trade','Make your first trade'],
+  ['first_profit','In the Green','Close a trade for a profit'],
+  ['big_win','Big Winner','Close a single trade for +$10,000'],
+  ['ten_bagger','Ten Bagger','Hold a position that is up 10x'],
+  ['first_short','Bear Mode','Open your first short position'],
+  ['squeezed','Squeezed','Lose money covering a short during a short squeeze'],
+  ['limit_master','Order Master','Have 10 limit or stop orders filled in one game'],
+  ['dividend','Dividend Collector','Collect $1,000 in dividends in one game'],
+  ['leverage','Leveraged Up','Borrow money on margin'],
+  ['margin_call','Margin Call','Get hit with a margin call'],
+  ['survive_crash','Crash Survivor','End a market crash with more money than you started it with'],
+  ['ipo','IPO Day','Get an allocation of shares in an IPO'],
+  ['meme_lord','Meme Lord','Hold a meme coin that is up 5x'],
+  ['gold_bug','Gold Bug','Hold gold during a market crash'],
+  ['hundredk','Six Figures','Reach $100,000 net worth'],
+  ['millionaire','Millionaire','Reach $1,000,000 net worth'],
+  ['top_board','Top of the Board','Be #1 on the leaderboard after 30+ days'],
+  ['double','Double Up','Double your money (100% return)'],
+  ['green_day','Green Day','Gain 5% net worth in a single day'],
+  ['year','One Year In','Play 365 in-game days in one game'],
+  ['level_clear','Challenger','Clear a challenge level'],
+  ['all_levels','Champion','Clear all 8 challenge levels'],
+  ['insane_win','Absolutely Insane','Clear a challenge level on Insane'],
+  ['promoted','Moving Up','Get promoted in Career mode'],
+  ['ceo','Corner Office','Become CEO in Career mode'],
+  ['clean','Clean Record','Become CEO without ever doing anything shady'],
+  ['busted','Busted','Get caught by an investigation'],
+  ['bankrupt','Wiped Out','Go bankrupt'],
+];
+
+// ---------- TUTORIAL ----------
+const TUT = [
+  { el:null, t:'Welcome to Trade Theory!', b:'This quick tour shows you around the trading terminal. The game is paused while the tour is open. You can skip it any time.' },
+  { el:'wlWrap', t:'Watchlist', b:'Every asset you can trade: stocks, ETFs, crypto and commodities. Click a row to open its chart. Green and red show today\'s change.' },
+  { el:'chartWrap', t:'The Chart', b:'Each candle is one day: open, high, low and close. Scroll to zoom, drag to move back in time, hover to see exact prices. Double-click to reset.' },
+  { el:'tfs', t:'Timeframes', b:'Switch how much history you see, from 1 month up to All (weekly candles).' },
+  { el:'indWrap', t:'Indicators', b:'Turn on moving averages, Bollinger Bands, volume, RSI and MACD to help time your trades.' },
+  { el:'toolbar', t:'Drawing Tools', b:'Draw trend lines and horizontal price levels on the chart. The eraser removes one drawing; the trash can clears them all.' },
+  { el:'details', t:'Asset Details', b:'Key stats: day range, 52-week range, dividend yield, next earnings date and short interest. You can set a price alert here.' },
+  { el:'ticket', t:'Order Ticket', b:'Buy, Sell, Short or Cover. Market orders trade right now. Limit and Stop orders wait and trade automatically at your price.' },
+  { el:'bottom', t:'Your Account', b:'Positions, open orders, trade history, news, the rival leaderboard, margin loans, your stats and achievements all live down here.' },
+  { el:'tickerBar', t:'Breaking News', b:'Headlines scroll across here. News, earnings, crashes and squeezes move prices. Huge events pop up on screen.' },
+  { el:'speeds', t:'Game Speed', b:'Pause or speed up time. One day takes about 4 seconds at 1x. Press Space to pause, keys 1–4 to change speed.' },
+  { el:'nw', t:'Net Worth', b:'Your total account value: cash + positions − loans. Beat the rivals, hit your goals, and don\'t go bankrupt. Good luck!' },
+];
+
+// =====================================================================
+//   UTILITIES
+// =====================================================================
+const $ = id => document.getElementById(id);
+function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+const rand = (a, b) => a + Math.random() * (b - a);
+const randi = (a, b) => Math.floor(a + Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const sig = n => +(+n).toPrecision(6);
+function money(n, dec = 2) { const s = n < 0 ? '-' : ''; n = Math.abs(n); return s + '$' + n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+function moneyK(n) { const s = n < 0 ? '-' : ''; n = Math.abs(n); if (n >= 1e9) return s + '$' + (n / 1e9).toFixed(2) + 'B'; if (n >= 1e6) return s + '$' + (n / 1e6).toFixed(2) + 'M'; if (n >= 1e5) return s + '$' + (n / 1e3).toFixed(1) + 'K'; return s + money(n); }
+function px(p) { if (p >= 1000) return p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); if (p >= 1) return p.toFixed(2); if (p >= 0.01) return p.toFixed(4); return p.toPrecision(3); }
+function pct(x, d = 2) { if (!isFinite(x)) x = 0; return (x >= 0 ? '+' : '') + (x * 100).toFixed(d) + '%'; }
+function qf(q) { q = Math.abs(q); if (q >= 1000) return Math.round(q).toLocaleString('en-US'); return (Math.round(q * 10000) / 10000).toString(); }
+function volf(v) { if (v >= 1e9) return (v / 1e9).toFixed(2) + 'B'; if (v >= 1e6) return (v / 1e6).toFixed(2) + 'M'; if (v >= 1e3) return (v / 1e3).toFixed(1) + 'K'; return Math.round(v) + ''; }
+function dstr(d) { return new Date(START + d * 864e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); }
+function dshort(d) { return new Date(START + d * 864e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); }
+function dyear(d) { return new Date(START + d * 864e5).getUTCFullYear(); }
+function cls(x) { return x > 1e-12 ? 'up' : x < -1e-12 ? 'dn' : ''; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+// =====================================================================
+//   STATE
+// =====================================================================
+let G = null;
+const UI = { sel: null, wlTab: 'stock', btab: 'pos', modal: false, mq: [], tut: null, menu: false, struct: 0, wlKey: '',
+  tAction: 'buy', tType: 'market', tUnit: 'sh', lastBottom: 0, newsKey: '', ready: false };
+let GLOBAL = loadGlobal();
+function loadGlobal() {
+  const def = { ach: {}, levels: {}, tutDone: false, unlocked: 1, games: 0 };
+  try { return Object.assign(def, JSON.parse(localStorage.getItem('tt_global') || '{}')); } catch (e) { return def; }
+}
+function saveGlobal() { try { localStorage.setItem('tt_global', JSON.stringify(GLOBAL)); } catch (e) { } }
+
+function acct(cash) { return { cash, loan: 0, pos: {}, idx: 1, lastEq: cash, flow: 0, start: cash }; }
+const assets = () => Object.values(G.assets);
+const ofType = (...t) => assets().filter(a => t.includes(a.type));
+const stocks = () => ofType('stock');
+const LEVEL = () => G && G.level ? LEVELS.find(l => l.id === G.level.id) : null;
+const prevClose = a => a.hist.length ? a.hist[a.hist.length - 1][4] : a.cur[1];
+
+function newGame(o) {
+  G = { v: 1, mode: o.mode, diff: o.diff, name: (o.name || 'You').slice(0, 20), day: 0, tick: 0, speed: 1, startCash: o.cash,
+    assets: {}, mkt: { imp: [] }, sec: {}, cry: { imp: [] }, sched: [], news: [], usedIPO: [], usedMeme: [], ipo: null,
+    ipoNext: 1.15, ipoLast: 0, flags: { sq: {} }, drawings: {}, nextId: 1, liq: o.cash,
+    player: Object.assign(acct(o.cash), { orders: [], alerts: [], trades: [], net: [] }),
+    rivals: [], stats: { trades: 0, wins: 0, losses: 0, best: null, worst: null, fees: 0, divs: 0, interest: 0, peak: o.cash, maxDD: 0, filled: 0, realized: 0, crashes: 0 },
+    career: null, level: null, over: false };
+  for (const s in SECTORS) G.sec[s] = { imp: [] };
+  buildMarket();
+  const rv = RIVALS.map(r => Object.assign({}, r));
+  if (o.mode === 'career') rv[8] = { name: 'Brett Kingsley', strat: 'day', desc: 'Your rival coworker. A cocky day trader gunning for your promotion.', coworker: true };
+  G.rivals = rv.map(r => Object.assign(acct(o.cash), { name: r.name, strat: r.strat, desc: r.desc, coworker: !!r.coworker, alive: true, mem: {} }));
+  if (o.mode === 'career') setupCareer(o);
+  if (o.mode === 'level') setupLevel(o);
+  G.player.net.push([0, o.cash]);
+  GLOBAL.games++; saveGlobal();
+  UI.sel = 'VNTR';
+}
+
+// =====================================================================
+//   MARKET CONSTRUCTION
+// =====================================================================
+function stockFromDef(d, price) {
+  const [sym, name, sector, p0, vol, beta, yld, desc] = d; const p = price || p0;
+  const ne = randi(3, 88);
+  return { sym, name, type: 'stock', sector, desc, price: p, fair: p, vol, beta, yld, mu: 0, spread: p < 20 ? 0.0015 : 0.0006,
+    liqM: rand(40, 140), si: Math.random() < 0.2 ? rand(0.18, 0.38) : rand(0.01, 0.1), hist: [], cur: null, imp: [],
+    nextEarn: ne, divDay: ne + randi(8, 20), mk: [], low: 0, bv: Math.round(rand(2e6, 3e7)) };
+}
+function addAsset(a) { a.snap = a.price; if (!a.cur) a.cur = [G.day, a.price, a.price, a.price, a.price, 0]; G.assets[a.sym] = a; UI.struct++; }
+function buildMarket() {
+  G.day = -PRE_DAYS;
+  for (const d of STOCKS) addAsset(stockFromDef(d));
+  for (const [sym, name, price, vol, beta] of COMMODITIES)
+    addAsset({ sym, name, type: 'commodity', sector: 'COMM_', desc: 'Commodity futures price.', price, fair: price, vol, beta, yld: 0, mu: 0, spread: 0.001, liqM: 220, si: 0, hist: [], cur: null, imp: [], mk: [], bv: Math.round(rand(1e5, 2e6)) });
+  for (const [sym, name, price, vol, sub] of CRYPTO)
+    addAsset({ sym, name, type: 'crypto', sub, sector: 'CRYPTO', desc: sub === 'meme' ? 'Meme coin. Driven by hype. Can 50x or go to zero.' : 'Major cryptocurrency.',
+      price, fair: price, vol, beta: 0.25, yld: 0, mu: sub === 'meme' ? -0.0015 : 0.0008, spread: sub === 'meme' ? 0.004 : 0.002, liqM: sub === 'meme' ? 12 : 120, si: 0,
+      hist: [], cur: null, imp: [], mk: [], bv: Math.round(sub === 'meme' ? rand(1e9, 5e10) : rand(2e4, 5e5)) });
+  addAsset({ sym: 'TTMX', name: 'Trade Theory Total Market ETF', type: 'etf', sector: 'ALL', desc: 'Tracks every stock on the exchange.', price: 100, fair: 100, vol: 0, beta: 1, yld: 0, spread: 0.0003, liqM: 400, si: 0, hist: [], cur: null, imp: [], mk: [], bv: 5e7 });
+  for (const s in SECTORS)
+    addAsset({ sym: SECTORS[s].etf, name: SECTORS[s].name + ' Sector ETF', type: 'etf', sector: s, desc: 'Tracks every ' + SECTORS[s].name + ' stock.', price: randi(40, 90), fair: 1, vol: 0, beta: 1, yld: 0, spread: 0.0004, liqM: 300, si: 0, hist: [], cur: null, imp: [], mk: [], bv: Math.round(rand(3e6, 2e7)) });
+  G.pre = true;
+  for (let d = 0; d < PRE_DAYS; d++) {
+    for (let t = 0; t < TPD; t++) stepPrices();
+    if (Math.random() < 0.3) { const a = pick(stocks()); const m = (Math.random() < 0.5 ? 1 : -1) * rand(0.02, 0.08) * a.vol / 0.02; addImp(a, m, 2); a.fair *= 1 + m; }
+    rollCandles(); G.day++;
+  }
+  G.pre = false;
+}
+
+// =====================================================================
+//   PRICE ENGINE
+// =====================================================================
+function addImp(o, p, ticks) { if (p <= -0.98) p = -0.98; ticks = Math.max(1, Math.round(ticks)); o.imp.push([Math.log(1 + p) / ticks, ticks]); }
+function takeImp(o) { if (!o.imp || !o.imp.length) return 0; let s = 0; for (const x of o.imp) { s += x[0]; x[1]--; } o.imp = o.imp.filter(x => x[1] > 0); return s; }
+function touch(a, r) { const c = a.cur; c[4] = a.price; if (a.price > c[2]) c[2] = a.price; if (a.price < c[3]) c[3] = a.price; c[5] += a.bv / TPD * (0.5 + Math.random()) * (1 + 20 * Math.abs(r || 0)); }
+
+function stepPrices() {
+  const D = DIFF[G.diff], vm = D.vol, sq = Math.sqrt(TPD);
+  const mkt = D.drift / TPD + 0.0085 * vm / sq * gauss() + takeImp(G.mkt);
+  const sec = {}; for (const s in G.sec) sec[s] = 0.0055 * vm / sq * gauss() + takeImp(G.sec[s]);
+  const cf = 0.0006 / TPD + 0.026 * vm / sq * gauss() + takeImp(G.cry);
+  G.lastMkt = mkt;
+  for (const a of assets()) {
+    if (a.type === 'etf') continue;
+    const idio = a.vol * vm / sq * gauss();
+    let sys;
+    if (a.type === 'stock') sys = a.beta * mkt + (sec[a.sector] || 0);
+    else if (a.type === 'crypto') sys = (a.sub === 'meme' ? 1.5 : 1) * cf + 0.25 * mkt;
+    else sys = a.beta * mkt;
+    if (a.merger) a.fair = a.merger.offer * 0.985;
+    else a.fair *= Math.exp(sys + idio * 0.3 + (a.mu || 0) / TPD);
+    let r = (a.merger ? 0 : sys) + idio * (a.merger ? 0.08 : 0.8) + 0.012 * Math.log(a.fair / a.price) + takeImp(a);
+    r = clamp(r, -0.7, 1.4);
+    a.price = Math.max(1e-7, a.price * Math.exp(r));
+    touch(a, r);
+  }
+  updateETFs();
+}
+function updateETFs() {
+  const ret = {}, cnt = {}; let allS = 0, allN = 0;
+  for (const a of assets()) {
+    if (a.type !== 'stock') continue;
+    const rr = a.price / a.snap - 1; a.snap = a.price;
+    ret[a.sector] = (ret[a.sector] || 0) + rr; cnt[a.sector] = (cnt[a.sector] || 0) + 1; allS += rr; allN++;
+  }
+  for (const a of assets()) {
+    if (a.type !== 'etf') continue;
+    const rr = a.sector === 'ALL' ? (allN ? allS / allN : 0) : (cnt[a.sector] ? ret[a.sector] / cnt[a.sector] : 0);
+    a.price *= 1 + rr; touch(a, rr);
+  }
+}
+function rollCandles() {
+  for (const a of assets()) {
+    const c = a.cur;
+    a.hist.push([c[0], sig(c[1]), sig(c[2]), sig(c[3]), sig(c[4]), Math.round(c[5])]);
+    if (a.hist.length > HMAX) a.hist.shift();
+    a.cur = [G.day + 1, a.price, a.price, a.price, a.price, 0];
+  }
+}
+// Overnight gap: used for earnings, news, dividends etc. at the start of a day
+function gap(a, p, perm = true) {
+  a.price = Math.max(1e-7, a.price * (1 + p)); if (perm) a.fair *= (1 + p);
+  const c = a.cur; c[4] = a.price; if (c[0] === G.day && G.tick === 0) { c[1] = a.price; c[2] = a.price; c[3] = a.price; } else { c[2] = Math.max(c[2], a.price); c[3] = Math.min(c[3], a.price); }
+}
+function bidAsk(a) { return [a.price * (1 - a.spread / 2), a.price * (1 + a.spread / 2)]; }
+const feeRate = a => a.type === 'crypto' ? 0.01 : 0;
+
+// =====================================================================
+//   ACCOUNTS
+// =====================================================================
+function equity(ac) { let e = ac.cash - ac.loan; if (ac === G.player && G.ipo) e += G.ipo.req; for (const s in ac.pos) { const a = G.assets[s]; if (a) e += ac.pos[s].q * a.price; } return e; }
+function expo(ac) { let L = 0, S = 0; for (const s in ac.pos) { const a = G.assets[s]; if (!a) continue; const v = ac.pos[s].q * a.price; if (v > 0) L += v; else S -= v; } return { L, S }; }
+function updIdx(ac) { const eq = equity(ac); if (ac.lastEq > 0) ac.idx *= Math.max(0, (eq - ac.flow) / ac.lastEq); ac.lastEq = eq; ac.flow = 0; return eq; }
+function deposit(ac, amt) { ac.cash += amt; ac.flow += amt; }
+function borrow(ac, amt) { if (amt <= 0) return; ac.loan += amt; ac.cash += amt; }
+function repay(ac, amt) { amt = Math.min(amt, ac.loan, Math.max(0, ac.cash)); ac.loan -= amt; ac.cash -= amt; return amt; }
+function fixCash(ac) { if (ac.cash < 0) { ac.loan += -ac.cash; ac.cash = 0; } }
+
+function maxLev() {
+  const D = DIFF[G.diff];
+  if (G.mode !== 'career') return D.lev;
+  const c = G.career, lr = unlockRank('loan');
+  if (c.rank < lr) return 1;
+  const st = c.rank - lr;
+  return Math.min(D.lev, st < 2 ? 1.5 : st < 4 ? 2 : Math.max(2, D.lev));
+}
+function unlockRank(k) {
+  const f = FIRMS[G.career.firm];
+  return { etf: 1, limit: 2, commodity: 3, short: 4, loan: 5 + f.levShift, crypto: 6 }[k];
+}
+function hasU(k) { return G.mode !== 'career' || G.career.rank >= unlockRank(k); }
+
+// Returns null if allowed, or a reason string
+function typeBlock(type) {
+  if (G.mode === 'level') { const L = LEVEL(); if (L.allow && L.allow.types && !L.allow.types.includes(type)) return 'Not allowed in this level'; }
+  if (G.mode === 'career') {
+    const k = { etf: 'etf', commodity: 'commodity', crypto: 'crypto' }[type];
+    if (k && !hasU(k)) return '🔒 Unlocks at ' + RANKS[unlockRank(k)].t;
+  }
+  return null;
+}
+function tradeBlock(sym, action) {
+  const a = G.assets[sym]; if (!a) return 'Asset not found';
+  const tb = typeBlock(a.type); if (tb) return tb;
+  if (G.mode === 'level') {
+    const L = LEVEL(); const al = L.allow || {};
+    if (al.actions && !al.actions.includes(action)) return 'This level only allows: ' + al.actions.join(' / ');
+    if (al.sectors) { const s = a.type === 'stock' || a.type === 'etf' ? a.sector : null; if (!al.sectors.includes(s)) return 'This level only allows ' + al.sectors.map(x => SECTORS[x].name).join(' & '); }
+  }
+  if (G.mode === 'career') {
+    if (action === 'short' && !hasU('short')) return '🔒 Shorting unlocks at ' + RANKS[unlockRank('short')].t;
+    if (G.career.blocked[sym] && G.career.blocked[sym] >= G.day) return 'Compliance has frozen your trading in ' + sym;
+  }
+  return null;
+}
+function orderBlock() { return hasU('limit') ? null : '🔒 Limit & stop orders unlock at ' + RANKS[unlockRank('limit')].t; }
+
+// =====================================================================
+//   TRADING
+// =====================================================================
+function execTrade(ac, sym, action, qty, rival) {
+  const a = G.assets[sym]; if (!a) return { ok: false, msg: 'Asset not found' };
+  const P = ac.pos[sym];
+  if ((action === 'sell' || action === 'cover') && P && Math.abs(P.q) - qty < 1e-3 && qty > 0) qty = Math.abs(P.q);
+  else { qty = Math.floor(qty * 1e4) / 1e4; if (a.price < 0.01) qty = Math.floor(qty); }
+  if (!(qty > 0)) return { ok: false, msg: 'Quantity must be more than 0' }; const [bid, ask] = bidAsk(a); const fr = feeRate(a);
+  let pnl = null, fee = 0, fill;
+  if (action === 'buy') {
+    if (P && P.q < 0) return { ok: false, msg: 'You are short ' + sym + '. Use Cover first.' };
+    const cost = qty * ask * (1 + fr); if (cost > ac.cash + 1e-6) return { ok: false, msg: 'Not enough cash (need ' + money(cost) + ')' };
+    ac.cash -= cost; const np = P || { q: 0, avg: 0, d: G.day }; np.avg = (np.avg * np.q + qty * ask * (1 + fr)) / (np.q + qty); np.q += qty; ac.pos[sym] = np;
+    fee = qty * ask * fr; fill = ask;
+  } else if (action === 'sell') {
+    if (!P || P.q <= 0) return { ok: false, msg: 'You have no ' + sym + ' to sell' };
+    qty = Math.min(qty, P.q); const net = bid * (1 - fr);
+    ac.cash += qty * net; pnl = (net - P.avg) * qty; P.q -= qty; if (P.q < 1e-6) delete ac.pos[sym];
+    fee = qty * bid * fr; fill = bid;
+  } else if (action === 'short') {
+    if (P && P.q > 0) return { ok: false, msg: 'You own ' + sym + '. Sell it before shorting.' };
+    if (!rival) { const eq = equity(ac), { S } = expo(ac); if (S + qty * bid > eq * Math.max(1, maxLev()) + 1e-6) return { ok: false, msg: 'Not enough margin to short that much' }; }
+    const net = bid * (1 - fr); ac.cash += qty * net;
+    const np = P || { q: 0, avg: 0, d: G.day }; const aq = -np.q; np.avg = (np.avg * aq + qty * net) / (aq + qty); np.q -= qty; ac.pos[sym] = np;
+    fee = qty * bid * fr; fill = bid;
+  } else if (action === 'cover') {
+    if (!P || P.q >= 0) return { ok: false, msg: 'You have no short position in ' + sym };
+    qty = Math.min(qty, -P.q); const c = ask * (1 + fr);
+    ac.cash -= qty * c; pnl = (P.avg - c) * qty; P.q += qty; if (P.q > -1e-6) delete ac.pos[sym];
+    fee = qty * ask * fr; fill = ask;
+  } else return { ok: false, msg: 'Bad action' };
+  fixCash(ac);
+  // Price impact: big trades move the price
+  const val = qty * a.price, sgn = (action === 'buy' || action === 'cover') ? 1 : -1;
+  const im = Math.min(0.06, val / (a.liqM * G.liq)) * sgn;
+  if (Math.abs(im) > 0.0005) addImp(a, im, 2);
+  if (rival && Math.abs(im) > 0.02 && !G.pre) news(`${ac.name} makes a huge ${action === 'cover' ? 'short cover' : action} in ${sym}`, 'neutral', { sym });
+  if (!rival) onPlayerTrade(a, action, qty, fill, pnl, fee);
+  return { ok: true, qty, price: fill, pnl };
+}
+function onPlayerTrade(a, action, qty, fill, pnl, fee) {
+  const S = G.stats, P = G.player;
+  S.trades++; S.fees += fee + qty * a.price * a.spread / 2;
+  P.trades.unshift({ d: G.day, a: action, s: a.sym, q: qty, p: fill, pnl });
+  if (P.trades.length > 300) P.trades.pop();
+  ach('first_trade');
+  if (action === 'short') ach('first_short');
+  if (pnl !== null) {
+    S.realized += pnl;
+    if (pnl > 0) { S.wins++; ach('first_profit'); if (pnl >= 10000) ach('big_win'); } else S.losses++;
+    if (!S.best || pnl > S.best.pnl) S.best = { pnl, s: a.sym, d: G.day };
+    if (!S.worst || pnl < S.worst.pnl) S.worst = { pnl, s: a.sym, d: G.day };
+    if (action === 'cover' && pnl < 0 && (G.flags.sq[a.sym] || -1) >= G.day - 3) ach('squeezed');
+  }
+  if (G.career && (action === 'buy' || action === 'cover')) for (const w of G.career.watch) if (w.sym === a.sym && G.day >= w.from && G.day <= w.to) { w.q = (w.q || 0) + qty; w.cost = (w.cost || 0) + qty * fill; }
+  UI.dirtyBottom = true;
+}
+function closePosition(ac, sym, rival) { const p = ac.pos[sym]; if (!p) return { ok: false, msg: 'No position' }; return execTrade(ac, sym, p.q > 0 ? 'sell' : 'cover', Math.abs(p.q), rival); }
+
+function processOrders() {
+  const P = G.player; if (!P.orders.length) return;
+  for (const o of P.orders.slice()) {
+    const a = G.assets[o.sym]; if (!a) { P.orders = P.orders.filter(x => x !== o); continue; }
+    const [bid, ask] = bidAsk(a); const buySide = o.action === 'buy' || o.action === 'cover';
+    const hit = o.type === 'limit' ? (buySide ? ask <= o.price : bid >= o.price) : (buySide ? ask >= o.price : bid <= o.price);
+    if (!hit) continue;
+    P.orders = P.orders.filter(x => x !== o);
+    let q = o.qty; const p = P.pos[o.sym];
+    if (o.action === 'sell') q = Math.min(q, p && p.q > 0 ? p.q : 0);
+    if (o.action === 'cover') q = Math.min(q, p && p.q < 0 ? -p.q : 0);
+    if (q <= 1e-9) { toast(`${o.type.toUpperCase()} order for ${o.sym} cancelled: no position left`, 'bad'); continue; }
+    if (o.action === 'buy') { const fr = feeRate(a); q = Math.min(q, P.cash / (ask * (1 + fr))); }
+    const res = execTrade(P, o.sym, o.action, q, false);
+    if (res.ok) {
+      G.stats.filled++; if (G.stats.filled >= 10) ach('limit_master');
+      toast(`✅ ${o.type === 'limit' ? 'Limit' : 'Stop'} order filled: ${o.action.toUpperCase()} ${qf(res.qty)} ${o.sym} @ ${px(res.price)}`, 'good');
+    } else toast(`Order cancelled: ${res.msg}`, 'bad');
+  }
+}
+function checkAlerts() {
+  const P = G.player; if (!P.alerts.length) return;
+  for (const al of P.alerts.slice()) {
+    const a = G.assets[al.sym]; if (!a) { P.alerts = P.alerts.filter(x => x !== al); continue; }
+    if ((al.dir === 'above' && a.price >= al.price) || (al.dir === 'below' && a.price <= al.price)) {
+      P.alerts = P.alerts.filter(x => x !== al);
+      toast(`🔔 Price alert: ${al.sym} is ${al.dir} ${px(al.price)} (now ${px(a.price)})`, 'alert');
+      UI.dirtyBottom = true;
+    }
+  }
+}
+
+// =====================================================================
+//   NEWS
+// =====================================================================
+function news(text, kind = 'neutral', o = {}) {
+  if (G.pre) return;
+  G.news.unshift({ d: G.day, t: text, k: kind, s: o.sym || null });
+  if (G.news.length > 150) G.news.pop();
+  UI.dirtyBottom = true;
+  if (o.popup) popupNews(o.title || 'BREAKING NEWS', text, kind);
+  else if (o.sym && G.player.pos[o.sym]) toast(`📰 ${esc(text)}`, kind === 'good' ? 'good' : kind === 'bad' ? 'bad' : '');
+}
+const holds = sym => !!(G.player.pos[sym]);
+
+// =====================================================================
+//   MARKET EVENTS
+// =====================================================================
+function applyFx(target, p, ticks = TPD * 2) {
+  if (target === 'MKT') addImp(G.mkt, p, ticks);
+  else if (target === 'CRY') addImp(G.cry, p, ticks);
+  else if (target.startsWith('SEC:')) { const s = G.sec[target.slice(4)]; if (s) addImp(s, p, ticks); }
+  else if (target.startsWith('SYM:')) { const a = G.assets[target.slice(4)]; if (a) { a.fair *= 1 + p; addImp(a, p, ticks); } }
+}
+function companyNews(sym) {
+  const st = stocks().filter(a => !a.merger); if (!st.length) return;
+  const a = sym ? G.assets[sym] : pick(st); if (!a) return;
+  const good = Math.random() < 0.52;
+  const pool = (good ? GOOD_NEWS : BAD_NEWS).concat((good ? SECTOR_GOOD : SECTOR_BAD)[a.sector] || []);
+  const m = (good ? 1 : -1) * rand(0.02, 0.08) * a.vol / 0.02;
+  gap(a, m * 0.6); a.fair *= 1 + m * 0.4;
+  news(`${a.sym}: ${pick(pool).replace('{n}', a.name)}`, good ? 'good' : 'bad', { sym: a.sym });
+}
+function sectorNews() {
+  const s = pick(Object.keys(SECTORS)); const good = Math.random() < 0.5; const m = rand(0.02, 0.05);
+  addImp(G.sec[s], good ? m : -m, TPD * 2);
+  news(pick(good ? SECTOR_NEWS_GOOD : SECTOR_NEWS_BAD).replace('{s}', SECTORS[s].name), good ? 'good' : 'bad');
+}
+function macroNews(m) {
+  m = m || pick(MACRO);
+  for (const [t, p] of m.fx) applyFx(t, p);
+  const mk = m.fx.find(f => f[0] === 'MKT');
+  news('🌎 ' + m.t, mk ? (mk[1] > 0 ? 'good' : 'bad') : 'neutral', { popup: !!m.popup });
+}
+function cryptoNews() {
+  const good = Math.random() < 0.5, m = rand(0.05, 0.15);
+  addImp(G.cry, good ? m : -m, TPD * 2);
+  news('₿ ' + pick(good ? CRYPTO_GOOD : CRYPTO_BAD), good ? 'good' : 'bad');
+}
+const memes = () => ofType('crypto').filter(a => a.sub === 'meme' && !a.dying);
+function memePump(sym, mega) {
+  const a = sym ? G.assets[sym] : pick(memes()); if (!a) return;
+  if (mega === undefined) mega = Math.random() < 0.07;
+  const mag = mega ? rand(5, 40) : rand(0.3, 2.5), days = mega ? randi(5, 12) : randi(1, 3);
+  addImp(a, mag, days * TPD); a.fair *= 1 + mag * 0.25;
+  G.sched.push({ d: G.day + days + randi(1, 4), type: 'dump', sym: a.sym, p: (1 + mag * 0.25) / (1 + mag) - 1 });
+  news(`🚀 ${a.name} (${a.sym}) is trending — meme traders pile in`, 'good', { sym: a.sym, popup: mega, title: '🚀 MEME COIN MANIA' });
+}
+function rugPull(sym) {
+  const a = sym ? G.assets[sym] : pick(memes()); if (!a) return;
+  a.dying = true; gap(a, -0.93);
+  news(`💀 ${a.name} (${a.sym}) developers vanish with the money — rug pull! Delisting tomorrow.`, 'bad', { sym: a.sym, popup: holds(a.sym), title: 'RUG PULL' });
+  G.sched.push({ d: G.day + 1, type: 'delist', sym: a.sym, payout: 0, text: `${a.name} (${a.sym}) has been delisted. Holders get nothing.` });
+}
+function newMeme() {
+  if (memes().length >= 7) return;
+  const pool = MEME_POOL.filter(m => !G.usedMeme.includes(m[0]) && !G.assets[m[0]]);
+  let sym, name;
+  if (pool.length) [sym, name] = pick(pool);
+  else { const adj = pick(['Turbo','Mega','Lucky','Hyper','Baby','Cosmic','Based','Laser','Diamond','Giga']), an = pick(['Llama','Otter','Pug','Penguin','Badger','Moose','Gecko','Panda','Shiba','Walrus']); name = adj + ' ' + an; sym = (adj.slice(0, 2) + an.slice(0, 2)).toUpperCase(); if (G.assets[sym]) return; } G.usedMeme.push(sym); const p = rand(0.0005, 0.8);
+  addAsset({ sym, name, type: 'crypto', sub: 'meme', sector: 'CRYPTO', desc: 'Brand-new meme coin. Driven by hype. Can 50x or go to zero.', price: p, fair: p, vol: 0.14, beta: 0.25, yld: 0, mu: -0.002, spread: 0.005, liqM: 8, si: 0, hist: [], cur: null, imp: [], mk: [], bv: Math.round(rand(5e8, 5e10)) });
+  news(`🪙 New meme coin ${name} (${sym}) launches at ${px(p)}`, 'neutral', { sym });
+}
+function crash(big) {
+  const m = big ? rand(0.3, 0.42) : rand(0.12, 0.28) * (G.diff === 'insane' ? 1.15 : 1), days = randi(4, 9);
+  addImp(G.mkt, -m, days * TPD); addImp(G.cry, -m * 1.2, days * TPD);
+  applyFx('SYM:GOLD', m * 0.4, days * TPD); applyFx('SYM:SLVR', m * 0.15, days * TPD); applyFx('SYM:OIL', -m * 0.6, days * TPD); applyFx('SYM:COPR', -m * 0.4, days * TPD);
+  G.flags.crash = { start: G.day, end: G.day + days, eq: equity(G.player) }; G.stats.crashes++;
+  news(`📉 MARKET CRASH: panic selling sweeps Wall Street. Stocks could fall ${Math.round(m * 100)}% or more.`, 'bad', { popup: true, title: big ? '🚨 HISTORIC CRASH' : '📉 MARKET CRASH' });
+  if (Math.random() < 0.8) G.sched.push({ d: G.day + days + randi(3, 12), type: 'rebound', m });
+}
+function boom() {
+  const m = rand(0.06, 0.14), days = randi(8, 20); addImp(G.mkt, m, days * TPD);
+  news('🐂 Bull run! Investors pour money back into stocks', 'good');
+}
+function bubble(target) {
+  target = target || pick(Object.keys(SECTORS).concat(['CRY']));
+  const obj = target === 'CRY' ? G.cry : G.sec[target]; if (!obj) return;
+  const total = rand(0.35, 0.9), up = randi(15, 35);
+  addImp(obj, total, up * TPD);
+  const nm = target === 'CRY' ? 'crypto' : SECTORS[target].name;
+  news(`🫧 Mania! Investors can't get enough of ${nm}. Some analysts warn of a bubble.`, 'good', { popup: true, title: '🫧 BUBBLE FORMING' });
+  G.sched.push({ d: G.day + up + randi(0, 5), type: 'pop', target, p: (1 + rand(-0.08, 0.12)) / (1 + total) - 1 });
+}
+function squeeze(sym) {
+  let a = sym ? G.assets[sym] : null;
+  if (!a) { const c = stocks().filter(x => !x.merger).sort(() => Math.random() - 0.5).slice(0, 8).sort((x, y) => y.si - x.si); a = c[0]; }
+  if (!a) return;
+  const mag = rand(0.5, 1.8), days = randi(2, 5);
+  addImp(a, mag, days * TPD); a.si *= 0.4; G.flags.sq[a.sym] = G.day + days + 2;
+  const short = G.player.pos[a.sym] && G.player.pos[a.sym].q < 0;
+  news(`🔥 SHORT SQUEEZE: ${a.name} (${a.sym}) rockets as short sellers scramble to cover`, 'good', { sym: a.sym, popup: true, title: short ? '🔥 YOU ARE GETTING SQUEEZED' : '🔥 SHORT SQUEEZE' });
+  G.sched.push({ d: G.day + days + randi(2, 6), type: 'fade', sym: a.sym, p: (1 + mag * 0.2) / (1 + mag) - 1 });
+}
+function merger(tSym, aSym) {
+  const st = stocks().filter(x => !x.merger);
+  const T = tSym ? G.assets[tSym] : pick(st); if (!T || T.merger) return;
+  const A = aSym ? G.assets[aSym] : pick(st.filter(x => x !== T)); if (!A) return;
+  const prem = rand(0.18, 0.45), offer = T.price * (1 + prem);
+  gap(T, prem * 0.92, false); T.merger = { offer, by: A.sym, day: G.day + randi(8, 14) }; T.volB = T.vol;
+  gap(A, -rand(0.01, 0.05));
+  news(`🤝 ${A.name} agrees to buy ${T.name} for ${money(offer)} per share in cash (${Math.round(prem * 100)}% premium)`, 'good', { sym: T.sym, popup: holds(T.sym), title: '🤝 BUYOUT' });
+  G.sched.push({ d: T.merger.day, type: 'mergeDone', sym: T.sym });
+}
+function bankruptcyScare() {
+  const a = pick(stocks().filter(x => !x.merger && x.type === 'stock')); if (!a) return;
+  gap(a, -rand(0.35, 0.55));
+  news(`⚠️ ${a.name} (${a.sym}) misses a debt payment. Bankruptcy fears grow.`, 'bad', { sym: a.sym, popup: holds(a.sym), title: '⚠️ BANKRUPTCY WARNING' });
+  G.sched.push({ d: G.day + randi(4, 8), type: 'bk', sym: a.sym });
+}
+function splitAsset(a, f) {
+  a.price /= f; a.fair /= f; a.snap /= f; a.bv *= f;
+  a.hist = a.hist.map(h => [h[0], h[1] / f, h[2] / f, h[3] / f, h[4] / f, h[5] * f]);
+  const c = a.cur; for (let i = 1; i < 5; i++) c[i] /= f; c[5] *= f;
+  if (a.merger) a.merger.offer /= f;
+  for (const ac of [G.player, ...G.rivals]) { const p = ac.pos[a.sym]; if (p) { p.q *= f; p.avg /= f; } }
+  for (const o of G.player.orders) if (o.sym === a.sym) { o.price /= f; o.qty *= f; }
+  for (const al of G.player.alerts) if (al.sym === a.sym) al.price /= f;
+  for (const d of (G.drawings[a.sym] || [])) { if (d.p1) d.p1 /= f; if (d.p2) d.p2 /= f; if (d.p) d.p /= f; }
+  a.mk.push([G.day, 'S']);
+  news(`✂️ ${a.name} (${a.sym}) completes a ${f}-for-1 stock split. Shareholders now own ${f}x the shares at 1/${f} the price.`, 'neutral', { sym: a.sym });
+}
+function delist(a, text, payout, kind = 'bad') {
+  if (!a) return;
+  for (const ac of [G.player, ...G.rivals]) {
+    const p = ac.pos[a.sym]; if (!p) continue;
+    if (ac === G.player) {
+      const pnl = (payout - p.avg) * p.q; G.stats.realized += pnl; if (pnl > 0) G.stats.wins++; else G.stats.losses++;
+      ac.trades.unshift({ d: G.day, a: payout > 0 ? 'payout' : 'delisted', s: a.sym, q: Math.abs(p.q), p: payout, pnl });
+    }
+    ac.cash += p.q * payout; fixCash(ac); delete ac.pos[a.sym];
+  }
+  const held = holds(a.sym);
+  G.player.orders = G.player.orders.filter(o => o.sym !== a.sym);
+  G.player.alerts = G.player.alerts.filter(o => o.sym !== a.sym);
+  delete G.drawings[a.sym]; delete G.assets[a.sym]; UI.struct++;
+  if (UI.sel === a.sym) UI.sel = 'TTMX';
+  news(text, kind, { popup: held });
+}
+function dailyEvents() {
+  const D = DIFF[G.diff], L = LEVEL(), ch = D.events * (L ? L.chaos : 1);
+  const R = p => Math.random() < p * ch;
+  if (R(0.38)) companyNews();
+  if (R(0.12)) companyNews();
+  if (R(0.07)) sectorNews();
+  if (R(0.06)) macroNews();
+  if (R(0.03)) cryptoNews();
+  if (R(0.035)) memePump();
+  if (R(0.005)) rugPull();
+  if (R(0.008)) newMeme();
+  if (Math.random() < D.crash * (L ? L.chaos : 1) && !G.flags.crash) crash();
+  if (R(D.crash * 0.7)) boom();
+  if (R(0.004)) bubble();
+  if (R(0.009)) squeeze();
+  if (R(0.005)) merger();
+  if (Math.random() < D.bk * ch) bankruptcyScare();
+  for (const a of stocks()) a.si = clamp(a.si + gauss() * 0.004, 0.005, 0.45);
+}
+function earningsAndDividends() {
+  for (const a of stocks()) {
+    if (a.nextEarn === G.day) {
+      const s = gauss() + (a.earnBias || 0); a.earnBias = 0; const vf = a.vol / 0.02; let mv, txt, k;
+      if (s > 0.55) { mv = rand(0.03, 0.12) * vf; txt = `beats earnings estimates, revenue up ${randi(8, 35)}%`; k = 'good'; }
+      else if (s < -0.55) { mv = -rand(0.04, 0.16) * vf; txt = `misses earnings estimates and lowers guidance`; k = 'bad'; }
+      else { mv = rand(-0.025, 0.025); txt = 'reports earnings roughly in line with estimates'; k = 'neutral'; }
+      mv = clamp(mv, -0.6, 0.8); gap(a, mv * 0.75); a.fair *= 1 + mv * 0.25;
+      a.mk.push([G.day, 'E']); a.nextEarn += 90;
+      news(`📊 ${a.name} (${a.sym}) ${txt}`, k, { sym: a.sym });
+    }
+    if (a.yld > 0 && a.divDay === G.day) {
+      const dps = a.price * a.yld / 4;
+      for (const ac of [G.player, ...G.rivals]) { const p = ac.pos[a.sym]; if (p) { ac.cash += p.q * dps; fixCash(ac); if (ac === G.player) { G.stats.divs += p.q * dps; if (G.stats.divs >= 1000) ach('dividend'); if (p.q > 0) toast(`💵 Dividend: ${money(p.q * dps)} from ${a.sym}`, 'good'); } } }
+      gap(a, -dps / a.price); a.mk.push([G.day, 'D']); a.divDay += 90;
+    }
+    if (a.mk.length > 40) a.mk.shift();
+  }
+}
+function structuralChecks() {
+  for (const a of stocks()) {
+    if (a.price > 650 && !a.merger) { const f = a.price > 3000 ? 10 : a.price > 1800 ? 5 : a.price > 1100 ? 4 : a.price > 800 ? 3 : 2; splitAsset(a, f); }
+    if (a.price < 1) { a.low = (a.low || 0) + 1; if (a.low >= 10) delist(a, `❌ ${a.name} (${a.sym}) is delisted after trading under $1 for 10 days.`, a.price); } else a.low = 0;
+  }
+}
+function processSched() {
+  const due = G.sched.filter(s => s.d <= G.day); G.sched = G.sched.filter(s => s.d > G.day);
+  for (const s of due) {
+    const a = s.sym ? G.assets[s.sym] : null;
+    switch (s.type) {
+      case 'rebound': addImp(G.mkt, rand(0.4, 0.75) * s.m, randi(15, 40) * TPD); news('📈 Markets begin to recover from the crash as bargain hunters step in', 'good'); break;
+      case 'pop': {
+        const obj = s.target === 'CRY' ? G.cry : G.sec[s.target]; if (!obj) break; addImp(obj, s.p, randi(4, 9) * TPD);
+        news(`💥 THE ${s.target === 'CRY' ? 'CRYPTO' : SECTORS[s.target].name.toUpperCase()} BUBBLE HAS BURST. Prices are collapsing.`, 'bad', { popup: true, title: '💥 BUBBLE POPS' }); break; }
+      case 'dump': if (a) { addImp(a, s.p, randi(2, 5) * TPD); news(`📉 ${a.name} (${a.sym}) hype fades as early buyers cash out`, 'bad', { sym: a.sym }); } break;
+      case 'fade': if (a) addImp(a, s.p, randi(4, 10) * TPD); break;
+      case 'delist': if (a) delist(a, s.text, s.payout); break;
+      case 'mergeDone': if (a && a.merger) { const by = G.assets[a.merger.by]; checkWatch(a.sym, a.merger.offer); delist(a, `🤝 ${a.name} (${a.sym}) buyout${by ? ' by ' + by.name : ''} completes. Shareholders receive ${money(a.merger.offer)} per share.`, a.merger.offer, 'good'); } break;
+      case 'bk': if (a) {
+        if (Math.random() < 0.6) delist(a, `💀 ${a.name} (${a.sym}) files for bankruptcy. Shares are cancelled and are now worthless.`, 0);
+        else { gap(a, rand(0.15, 0.35)); news(`😮‍💨 ${a.name} (${a.sym}) secures rescue financing and avoids bankruptcy`, 'good', { sym: a.sym }); } } break;
+      case 'ipo': listIPO(); break;
+      case 'lvl': levelEvent(s.ev); break;
+      default: if (typeof careerSched === 'function') careerSched(s);
+    }
+  }
+}
+
+// =====================================================================
+//   IPOs (tied to progress)
+// =====================================================================
+function ipoCheck() {
+  if (G.ipo || G.mode === 'level') return;
+  const thin = stocks().length < 26;
+  if (G.player.idx >= G.ipoNext || G.day - G.ipoLast > (thin ? 35 : 150)) startIPO();
+}
+const GEN_PRE = ['Apex','Nova','Vertex','Bright','Ironwood','Bluefin','Silverline','Summit','Quantum','Echo','Pioneer','Harbor','Atlas','Crescent','Evergreen','Titan','Polar','Redwood','Zenith','Keystone','Northstar','Cobalt','Sapphire','Falcon','Meridian','Granite','Horizon','Beacon'];
+const GEN_SUF = { TECH:['Software','Systems','Cloud','Data'], SEMI:['Micro','Semiconductor','AI','Silicon'], COMM:['Media','Networks','Social'], ENER:['Energy','Power','Resources'], AUTO:['Motors','Mobility','EV'], FIN:['Financial','Bancorp','Capital'], REAL:['Properties','Realty','Homes'], CONS:['Brands','Foods','Retail'], HLTH:['Therapeutics','Bio','Health'], INDU:['Industries','Aerospace','Logistics'], UTIL:['Utilities','Grid','Water'] };
+function genSym(name) { const L = name.replace(/[^A-Z]/gi, '').toUpperCase(); for (let t = 0; t < 40; t++) { const s = (L[0] + L.slice(1).split('').sort(() => Math.random() - 0.5).join('')).slice(0, randi(3, 4)); if (!G.assets[s] && !G.usedIPO.includes(s) && !STOCKS.some(d => d[0] === s)) return s; } return 'X' + randi(100, 999); }
+function genCompany() {
+  const sec = pick(Object.keys(SECTORS)); let name; for (let t = 0; t < 30; t++) { name = pick(GEN_PRE) + ' ' + pick(GEN_SUF[sec]); if (!assets().some(a => a.name === name)) break; }
+  return [genSym(name), name, sec, randi(15, 60), rand(0.025, 0.045), rand(1.0, 1.6), Math.random() < 0.25 ? rand(0.01, 0.04) : 0, 'Newly public ' + SECTORS[sec].name.toLowerCase() + ' company.'];
+}
+function startIPO() {
+  if (G.ipo) return;
+  const pool = IPO_POOL.filter(d => !G.usedIPO.includes(d[0]) && !G.assets[d[0]]);
+  const d = pool.length ? pick(pool) : genCompany(); G.usedIPO.push(d[0]);
+  G.ipoNext = Math.max(G.ipoNext, G.player.idx) * 1.25; G.ipoLast = G.day;
+  G.ipo = { def: d, price: d[3], day: G.day + 5, req: 0, hot: Math.random() < 0.45 };
+  G.sched.push({ d: G.ipo.day, type: 'ipo' });
+  news(`🔔 IPO announced: ${d[1]} (${d[0]}) will start trading in 5 days at ${money(d[3])}/share`, 'good');
+  showIPO();
+}
+function listIPO() {
+  const I = G.ipo; if (!I) return; G.ipo = null;
+  const pop = I.hot ? rand(0.2, 1.1) : rand(-0.3, 0.25);
+  const a = stockFromDef(I.def, I.price * (1 + pop)); a.fair = a.price * (1 - pop * 0.3); a.spread = 0.002; a.si = rand(0.02, 0.15);
+  a.nextEarn = G.day + randi(30, 80); a.divDay = a.nextEarn + 10; a.listed = G.day; addAsset(a);
+  news(`🔔 ${a.name} (${a.sym}) ${pop >= 0 ? 'soars' : 'sinks'} ${Math.abs(Math.round(pop * 100))}% in its first day of trading`, pop >= 0 ? 'good' : 'bad', { sym: a.sym });
+  if (I.req > 0) {
+    const frac = I.hot ? rand(0.25, 0.6) : rand(0.8, 1), q = Math.floor(I.req * frac / I.price * 1e4) / 1e4, used = q * I.price;
+    G.player.cash += I.req - used;
+    if (q > 0) {
+      const p = G.player.pos[a.sym] = { q, avg: I.price, d: G.day };
+      G.player.trades.unshift({ d: G.day, a: 'ipo', s: a.sym, q, p: I.price, pnl: null }); ach('ipo');
+      toast(`🔔 IPO allocation: you got ${qf(p.q)} shares of ${a.sym} at ${money(I.price)} (${Math.round(frac * 100)}% of your request)`, 'good');
+    }
+  }
+  UI.dirtyBottom = true;
+}
+
+// =====================================================================
+//   RIVAL AI
+// =====================================================================
+function closes(a, n) { const h = a.hist, out = []; for (let i = Math.max(0, h.length - n); i < h.length; i++) out.push(h[i][4]); out.push(a.price); return out; }
+function retN(a, n) { const c = closes(a, n); return c.length > 1 ? c[c.length - 1] / c[0] - 1 : 0; }
+function smaN(a, n) { const c = closes(a, n - 1); return c.reduce((x, y) => x + y, 0) / c.length; }
+function rBuy(r, sym, dollars) { const a = G.assets[sym]; if (!a || dollars < 20 || r.cash < 20) return; dollars = Math.min(dollars, r.cash); execTrade(r, sym, 'buy', dollars / (a.price * (1 + a.spread) * (1 + feeRate(a))) * 0.999, true); }
+function rSell(r, sym, frac = 1) { const p = r.pos[sym]; if (!p || p.q <= 0) return; execTrade(r, sym, 'sell', p.q * frac, true); }
+function rShort(r, sym, dollars) { const a = G.assets[sym]; if (!a || dollars < 20) return; execTrade(r, sym, 'short', dollars / a.price, true); }
+function rCover(r, sym) { const p = r.pos[sym]; if (!p || p.q >= 0) return; execTrade(r, sym, 'cover', -p.q, true); }
+function rClear(r) { for (const s of Object.keys(r.pos)) { const p = r.pos[s]; if (p.q > 0) rSell(r, s); else rCover(r, s); } repay(r, r.loan); }
+const STRATS = {
+  momentum(r) {
+    for (const s in r.pos) { const a = G.assets[s]; if (a && retN(a, 5) < -0.03) rSell(r, s); }
+    if (G.day % 3 === 0) for (const a of stocks().sort((x, y) => retN(y, 10) - retN(x, 10)).slice(0, 2)) if (!r.pos[a.sym]) rBuy(r, a.sym, r.cash * 0.45);
+  },
+  value(r) {
+    for (const s in r.pos) { const a = G.assets[s]; if (a && a.price > r.pos[s].avg * 1.15) rSell(r, s); }
+    if (G.day % 4 === 0) { const c = stocks().map(a => [a, a.price / smaN(a, 50)]).sort((x, y) => x[1] - y[1])[0]; if (c && c[1] < 0.93 && !r.pos[c[0].sym]) rBuy(r, c[0].sym, r.cash * 0.3); }
+  },
+  crypto(r) {
+    for (const s in r.pos) { const a = G.assets[s], p = r.pos[s]; if (a && a.sub === 'meme' && (a.price > p.avg * 1.6 || a.price < p.avg * 0.55)) rSell(r, s); }
+    const eq = equity(r); if (eq > 0 && r.loan < eq * 0.6) borrow(r, eq * 0.8 - r.loan);
+    if (G.day % 3 === 0) {
+      for (const m of ['CORE', 'VLTC']) if (G.assets[m]) rBuy(r, m, r.cash * 0.35);
+      const hot = memes().sort((x, y) => retN(y, 3) - retN(x, 3))[0]; if (hot) rBuy(r, hot.sym, r.cash * 0.5);
+    }
+  },
+  index(r) { if (r.cash > equity(r) * 0.04) rBuy(r, 'TTMX', r.cash * 0.97); },
+  short(r) {
+    for (const s in r.pos) { const a = G.assets[s], p = r.pos[s]; if (a && p.q < 0 && (a.price < p.avg * 0.9 || a.price > p.avg * 1.15)) rCover(r, s); }
+    if (G.day % 3 === 0) {
+      const eq = equity(r), { S } = expo(r);
+      const c = stocks().filter(a => !r.pos[a.sym] && !a.merger).map(a => [a, a.price / smaN(a, 50)]).sort((x, y) => y[1] - x[1])[0];
+      if (c && c[1] > 1.1 && S < eq * 0.8) rShort(r, c[0].sym, eq * 0.25);
+    }
+  },
+  quant(r) {
+    const uni = ofType('stock', 'etf');
+    for (const s in r.pos) { const a = G.assets[s]; if (a && smaN(a, 10) < smaN(a, 30)) rSell(r, s); }
+    if (G.day % 2 === 0) for (const a of uni) { if (r.pos[a.sym] || r.cash < equity(r) * 0.1) continue; const c = closes(a, 31); if (c.length < 31) continue;
+      const s10 = c.slice(-10).reduce((x, y) => x + y) / 10, s30 = c.slice(-30).reduce((x, y) => x + y) / 30, p10 = c.slice(-11, -1).reduce((x, y) => x + y) / 10, p30 = c.slice(-31, -1).reduce((x, y) => x + y) / 30;
+      if (s10 > s30 && p10 <= p30) rBuy(r, a.sym, r.cash * 0.25); }
+  },
+  yolo(r) {
+    if (r.mem.next && G.day < r.mem.next) return;
+    rClear(r); const eq = equity(r); if (eq <= 0) return;
+    const t = pick(stocks().concat(memes())); borrow(r, eq * 2); rBuy(r, t.sym, r.cash); r.mem.next = G.day + randi(6, 14);
+  },
+  dividend(r) { if (G.day % 10 === 0 && r.cash > equity(r) * 0.03) { const top = stocks().filter(a => a.yld > 0).sort((x, y) => y.yld - x.yld).slice(0, 5); const per = r.cash / top.length; for (const a of top) rBuy(r, a.sym, per * 0.99); } },
+  day(r) { rClear(r); const top = stocks().sort((x, y) => Math.abs(retN(y, 1)) - Math.abs(retN(x, 1))).slice(0, 3); for (const a of top) rBuy(r, a.sym, r.cash * 0.32); },
+  commodity(r) {
+    if (G.day % 3 !== 0) return; rClear(r);
+    if (G.flags.crash && G.day <= G.flags.crash.end + 5) { rBuy(r, 'GOLD', r.cash * 0.8); return; }
+    for (const a of ofType('commodity').sort((x, y) => retN(y, 10) - retN(x, 10)).slice(0, 2)) rBuy(r, a.sym, r.cash * 0.45);
+  },
+};
+function rivalsAct() {
+  for (const r of G.rivals) {
+    if (!r.alive) continue;
+    try { STRATS[r.strat](r); } catch (e) { console.error(e); }
+    const eq = equity(r);
+    if (eq < r.start * 0.04) { rClear(r); r.alive = false; r.cash = Math.max(0, r.cash); news(`💥 ${r.name} has gone bust and is out of the game!`, 'bad'); }
+  }
+}
+
+// =====================================================================
+//   DAILY BOOKKEEPING
+// =====================================================================
+function chargeInterest() {
+  const rate = DIFF[G.diff].interest;
+  for (const ac of [G.player, ...G.rivals]) {
+    if (ac.alive === false) continue;
+    let c = ac.loan * rate / 365;
+    for (const s in ac.pos) { const a = G.assets[s], p = ac.pos[s]; if (a && p.q < 0) c += -p.q * a.price * (0.02 + a.si * 0.6) / 365; }
+    ac.cash -= c; fixCash(ac); if (ac === G.player) G.stats.interest += c;
+  }
+}
+function marginCheck() {
+  const P = G.player; let eq = equity(P); let { L, S } = expo(P);
+  const maint = Math.max(0.05, 0.25 / Math.max(1, maxLev()));
+  if ((L + S) > 0 && eq <= maint * (L + S)) {
+    let n = 0;
+    while (eq < maint * 1.6 * (L + S) && Object.keys(P.pos).length && n < 50) {
+      let big = null, bv = 0; for (const s in P.pos) { const a = G.assets[s]; const v = Math.abs(P.pos[s].q * a.price); if (v > bv) { bv = v; big = s; } }
+      closePosition(P, big, false); eq = equity(P); ({ L, S } = expo(P)); n++;
+    }
+    repay(P, P.loan); ach('margin_call');
+    news(`📞 MARGIN CALL! Your broker force-sold positions because your account fell below the ${Math.round(maint * 100)}% maintenance requirement.`, 'bad', { popup: true, title: '📞 MARGIN CALL' });
+  }
+  if (equity(P) <= 0) onBankrupt();
+}
+function endOfDay() {
+  rollCandles(); G.day++;
+  G.liq = Math.max(G.startCash, median([G.player, ...G.rivals].filter(a => a.alive !== false).map(equity)), equity(G.player) * 0.7);
+  processSched(); earningsAndDividends(); dailyEvents(); structuralChecks(); updateETFs();
+  chargeInterest(); rivalsAct();
+  const P = G.player, prevIdx = P.idx;
+  for (const r of G.rivals) if (r.alive) updIdx(r);
+  const eq = updIdx(P);
+  if (G.flags.crash && G.day > G.flags.crash.end) { if (eq > G.flags.crash.eq) ach('survive_crash'); G.flags.crash = null; }
+  if (G.flags.crash && P.pos.GOLD && P.pos.GOLD.q > 0) ach('gold_bug');
+  P.net.push([G.day, sig(eq)]); if (P.net.length > 1500) P.net.shift();
+  const S = G.stats; if (eq > S.peak) S.peak = eq; if (S.peak > 0) S.maxDD = Math.max(S.maxDD, 1 - eq / S.peak);
+  if (prevIdx > 0 && P.idx / prevIdx >= 1.05) ach('green_day');
+  dailyAch(eq);
+  marginCheck();
+  if (G.over) return;
+  ipoCheck();
+  if (G.mode === 'career') careerDaily(eq);
+  if (G.mode === 'level') levelDaily(eq);
+  if (G.day % 5 === 0) save();
+  UI.dirtyBottom = true; UI.dirtyHdr = true;
+}
+function median(arr) { if (!arr.length) return 0; const s = arr.slice().sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; }
+function tick() {
+  stepPrices(); processOrders(); checkAlerts();
+  G.tick++;
+  if (G.tick >= TPD) { G.tick = 0; endOfDay(); }
+}
+function leaderboard() {
+  const rows = [{ name: G.name + ' (You)', you: true, strat: 'Player', eq: equity(G.player), ret: G.player.idx - 1, alive: true }];
+  for (const r of G.rivals) rows.push({ name: r.name, strat: r.desc, eq: r.alive ? equity(r) : 0, ret: r.alive ? r.idx - 1 : -1, alive: r.alive, coworker: r.coworker });
+  rows.sort((a, b) => b.ret - a.ret); return rows;
+}
+function dailyAch(eq) {
+  if (eq >= 1e5) ach('hundredk'); if (eq >= 1e6) ach('millionaire');
+  if (G.player.idx >= 2) ach('double'); if (G.day >= 365) ach('year');
+  if (G.day >= 30 && leaderboard()[0].you) ach('top_board');
+  for (const s in G.player.pos) { const a = G.assets[s], p = G.player.pos[s]; if (!a || p.q <= 0) continue; if (a.price >= p.avg * 10) ach('ten_bagger'); if (a.sub === 'meme' && a.price >= p.avg * 5) ach('meme_lord'); }
+}
+function ach(id) {
+  if (GLOBAL.ach[id]) return; const d = ACH.find(x => x[0] === id); if (!d) return;
+  GLOBAL.ach[id] = Date.now(); saveGlobal(); toast(`🏆 Achievement unlocked: <b>${d[1]}</b><br><span class="mut">${d[2]}</span>`, 'ach');
+}
+
+// =====================================================================
+//   BANKRUPTCY & GAME OVER
+// =====================================================================
+function liquidateAll(ac) { for (const s of Object.keys(ac.pos)) closePosition(ac, s, ac !== G.player); repay(ac, ac.loan); }
+function bailout(amount, msg) {
+  const P = G.player; liquidateAll(P); P.orders = [];
+  const before = equity(P); P.loan = 0; P.cash = amount; P.idx = Math.max(P.idx * Math.max(0, before) / Math.max(1, P.lastEq), 0.01); P.lastEq = amount; P.flow = 0;
+  showModal({ title: '💸 Bankrupt!', html: `<p>${msg}</p><p class="mut">Your account was emptied, but you get ${money(amount)} to keep trading.</p>`, buttons: [{ t: 'Keep trading', cls: 'pri' }] });
+}
+function onBankrupt() {
+  ach('bankrupt'); const d = G.diff;
+  if (G.mode === 'level') { if (d === 'easy') bailout(LEVEL().cash * 0.5, 'Easy mode: a generous investor bails you out.'); else { liquidateAll(G.player); levelEnd(false, 'You went bankrupt.'); } return; }
+  if (G.mode === 'sandbox') {
+    if (d === 'easy') bailout(G.startCash * 0.5, 'Easy mode: your rich uncle bails you out.');
+    else if (d === 'normal') bailout(G.startCash * 0.25, 'Normal mode: the bank gives you a small fresh start, but your returns take the hit.');
+    else gameOver('💀 GAME OVER', `You went bankrupt on ${DIFF[d].name}. The market shows no mercy.`);
+    return;
+  }
+  careerBankrupt();
+}
+function gameOver(title, msg) {
+  G.over = true; try { localStorage.removeItem(SLOT[G.mode]); } catch (e) { }
+  showModal({ title, cls: 'wide', html: `<p>${msg}</p>${statsHTML()}`, buttons: [{ t: 'Main menu', cls: 'pri', fn: mainMenu }] });
+}
+
+// =====================================================================
+//   SAVE / LOAD
+// =====================================================================
+// Compact save format: candle history stored as a flat number list without day numbers
+function packG() {
+  const A = {};
+  for (const s in G.assets) { const a = G.assets[s], flat = [];
+    for (const h of a.hist) flat.push(+h[1].toPrecision(5), +h[2].toPrecision(5), +h[3].toPrecision(5), +h[4].toPrecision(5), Math.round(h[5] / 1000));
+    A[s] = Object.assign({}, a, { hist: undefined, hz: [a.hist.length ? a.hist[0][0] : a.cur[0], flat] }); }
+  return JSON.stringify(Object.assign({}, G, { assets: A }));
+}
+function unpackG(obj) {
+  for (const s in obj.assets) { const a = obj.assets[s]; if (a.hz) { const [d0, f] = a.hz; a.hist = []; for (let i = 0; i < f.length; i += 5) a.hist.push([d0 + i / 5, f[i], f[i + 1], f[i + 2], f[i + 3], f[i + 4] * 1000]); delete a.hz; } }
+  return obj;
+}
+function save() {
+  if (!G || G.over) return; const slot = SLOT[G.mode];
+  try { localStorage.setItem(slot, packG()); }
+  catch (e) {
+    for (const a of assets()) if (a.hist.length > 260) a.hist = a.hist.slice(-260);
+    try { localStorage.setItem(slot, packG()); } catch (e2) { toast('⚠️ Save failed: browser storage is full', 'bad'); }
+  }
+}
+function hasSave(mode) { try { return !!localStorage.getItem(SLOT[mode]); } catch (e) { return false; } }
+function loadGame(mode) {
+  try { const s = localStorage.getItem(SLOT[mode]); if (!s) return false; G = unpackG(JSON.parse(s)); G.speed = 0; UI.sel = G.assets[UI.sel] ? UI.sel : (G.assets.VNTR ? 'VNTR' : Object.keys(G.assets)[0]); return true; }
+  catch (e) { console.error(e); return false; }
+}
+
+// =====================================================================
+//   CAREER MODE
+// =====================================================================
+function setupCareer(o) {
+  const f = FIRMS[o.firm];
+  G.career = { firm: o.firm, firmName: o.firm === 'own' ? G.name + ' Capital' : f.name, rank: 0, rankStart: o.cash,
+    target: Math.round(o.cash * (1 + RANKS[0].gain * f.gainM)), favor: 0, nextStory: randi(5, 9), inbox: [], clients: [],
+    insiderUsed: false, shady: 0, invest: 0, watch: [], blocked: {}, complete: false, promos: [[0, 'Intern']], angryCd: 0, choices: [] };
+  G.career.inbox.unshift({ d: 0, from: bossName(), title: 'Welcome aboard', body: o.firm === 'own'
+    ? `Congratulations on opening ${G.career.firmName}! You're starting with ${money(o.cash)} of investor money. Grow it and the firm grows with you.`
+    : `Welcome to ${G.career.firmName}, intern. You're managing a ${money(o.cash)} practice book. Grow it to ${money(G.career.target)} and we'll talk about a promotion. Stocks only for now — earn the rest.` });
+}
+function bossName() { return FIRMS[G.career.firm].boss || 'Lead Investor'; }
+function careerDaily(eq) {
+  const c = G.career;
+  if (c.target && c.rank < RANKS.length - 1 && eq >= c.target) promote(eq);
+  if (G.day >= c.nextStory) { c.nextStory = G.day + randi(10, 22); triggerStory(); }
+  if (c.clients.some(x => !x.left) && G.day >= c.angryCd && G.player.net.length > 21) {
+    const peak = Math.max(...G.player.net.slice(-21).map(x => x[1]));
+    if (eq < peak * 0.88) { c.angryCd = G.day + 30; queueStory('angry', {}); }
+  }
+}
+function promote(eq) {
+  const c = G.career, f = FIRMS[c.firm]; const oldLev = maxLev();
+  c.rank++; const R = RANKS[c.rank];
+  const favM = clamp(1 + 0.1 * c.favor, 0.6, 1.5); const bonus = Math.round(R.bonus * f.bonusM * favM); c.favor = 0;
+  if (bonus > 0) deposit(G.player, bonus);
+  c.rankStart = eq + bonus; c.target = R.gain ? Math.round(c.rankStart * (1 + R.gain * f.gainM)) : null;
+  c.promos.push([G.day, R.t]);
+  const unl = Object.keys(UNLOCK_NAMES).filter(k => unlockRank(k) === c.rank).map(k => UNLOCK_NAMES[k]);
+  const nl = maxLev(); if (nl > oldLev && oldLev > 1) unl.push(`Max leverage raised to ${nl}x`);
+  ach('promoted'); UI.struct++;
+  c.inbox.unshift({ d: G.day, from: bossName(), title: 'Promoted to ' + R.t, body: `Bonus: ${money(bonus)}.${unl.length ? ' Unlocked: ' + unl.join(', ') + '.' : ''}` });
+  if (R.t === 'CEO') {
+    c.complete = true; ach('ceo'); if (!c.insiderUsed && c.shady === 0) ach('clean');
+    careerEnding();
+  } else {
+    showModal({ title: '🎉 PROMOTED!', html: `<p class="big">You are now <b>${R.t}</b> at ${esc(c.firmName)}.</p>
+      ${bonus ? `<p>Promotion bonus: <b class="up">${money(bonus)}</b> added to your book.</p>` : ''}
+      ${unl.length ? `<p>🔓 Unlocked: <b>${unl.join(', ')}</b></p>` : ''}
+      <p class="mut">Rank ${c.rank + 1} of ${RANKS.length}. Next promotion when your net worth reaches <b>${money(c.target)}</b>.</p>`,
+      buttons: [{ t: 'Back to work', cls: 'pri' }] });
+  }
+  startIPO(); save();
+}
+function careerEnding() {
+  const c = G.career, eq = equity(G.player);
+  const record = c.shady === 0 ? '✅ Clean record — you never did anything shady.' : `⚠️ ${c.shady} shady move${c.shady > 1 ? 's' : ''}, ${c.invest} investigation${c.invest === 1 ? '' : 's'} lost.`;
+  showModal({ title: '👑 CORNER OFFICE: YOU ARE CEO', cls: 'wide', html: `
+    <p class="big">From intern to CEO of <b>${esc(c.firmName)}</b> in ${G.day} days.</p>
+    <div class="grid2"><div><h4>Career</h4>
+      <div class="kv"><span>Final net worth</span><b>${money(eq)}</b></div>
+      <div class="kv"><span>Difficulty</span><b>${DIFF[G.diff].name}</b></div>
+      <div class="kv"><span>Ethics</span><b>${record}</b></div>
+      <div class="kv"><span>Clients served</span><b>${c.clients.length}</b></div>
+      <h4>Promotions</h4>${c.promos.map(p => `<div class="kv"><span>Day ${p[0]}</span><b>${p[1]}</b></div>`).join('')}
+    </div><div>${statsHTML()}</div></div>`,
+    buttons: [{ t: 'Keep playing as CEO', cls: 'pri' }, { t: 'Main menu', fn: () => { save(); mainMenu(); } }] });
+}
+function careerBankrupt() {
+  const d = G.diff, c = G.career, f = FIRMS[c.firm];
+  if (d === 'easy') { const amt = Math.max(CAREER_START, Math.round(c.rankStart * 0.5)); bailout(amt, 'Easy mode: the firm covers your losses and hands you a fresh book.'); c.rankStart = amt; c.target = Math.round(amt * (1 + RANKS[c.rank].gain * f.gainM)); }
+  else if (d === 'normal') {
+    c.rank = Math.max(0, c.rank - 1); const amt = Math.max(CAREER_START, Math.round(c.rankStart * 0.4));
+    bailout(amt, `You blew up your book. ${bossName()} demotes you to <b>${RANKS[c.rank].t}</b>.`);
+    c.rankStart = amt; c.target = Math.round(amt * (1 + RANKS[c.rank].gain * f.gainM)); UI.struct++;
+  } else gameOver('🔥 FIRED', `You blew up your book and ${esc(c.firmName)} fired you. On ${DIFF[d].name}, that's the end of your career.`);
+}
+
+// ---------- STORY EVENTS ----------
+function triggerStory() {
+  const c = G.career, f = FIRMS[c.firm];
+  const W = [['bigbet', 1], ['trim', 0.6], ['insider', 0.8 * f.shadyM], ['pump', 0.5 * f.shadyM], ['frontrun', 0.5 * f.shadyM],
+    ['client', 1.1 * f.clientM], ['rivalCredit', 0.45], ['rivalChallenge', 0.35], ['rivalPoach', c.clients.some(x => !x.left) ? 0.4 : 0]];
+  for (let tries = 0; tries < 5; tries++) {
+    let tot = W.reduce((s, w) => s + w[1], 0), r = Math.random() * tot, type = W[0][0];
+    for (const w of W) { r -= w[1]; if (r <= 0) { type = w[0]; break; } }
+    const data = STORY[type].make(); if (data) { queueStory(type, data); return; }
+  }
+}
+function queueStory(type, data) {
+  const S = STORY[type], b = S.build(data);
+  const body = `<div class="mail"><div class="mfrom">From: <b>${esc(b.from)}</b> · ${dstr(G.day)}</div><div class="msub">${esc(b.title)}</div><p>${b.body}</p></div>`;
+  showModal({ title: '📨 New message', html: body, noEsc: true, buttons: b.choices.map(([k, t]) => ({ t, cls: 'choice', fn: () => {
+    const out = S.resolve(data, k) || '';
+    G.career.inbox.unshift({ d: G.day, from: b.from, title: b.title, body: b.body.replace(/<[^>]+>/g, ''), choice: t, out: out.replace(/<[^>]+>/g, '') });
+    G.career.choices.push([G.day, b.title, t]);
+    if (out) showModal({ title: b.title, html: `<p>${out}</p>`, buttons: [{ t: 'OK', cls: 'pri' }] });
+    UI.dirtyBottom = true;
+  } })) });
+}
+const bookEq = () => Math.max(0, equity(G.player));
+const tradStocks = () => stocks().filter(a => !a.merger && !tradeBlock(a.sym, 'buy'));
+function brett() { return G.rivals.find(r => r.coworker); }
+function scheduleInvest(profit) { G.career.shady++; G.sched.push({ d: G.day + randi(10, 35), type: 'invest', profit: Math.max(0, profit) }); }
+function checkWatch(sym, offer) {
+  if (!G.career) return;
+  for (const w of G.career.watch.filter(x => x.sym === sym)) if (w.q > 0) scheduleInvest(w.q * offer - w.cost);
+  G.career.watch = G.career.watch.filter(x => x.sym !== sym);
+}
+const STORY = {
+  bigbet: {
+    make() { const a = pick(tradStocks()); return a && { sym: a.sym }; },
+    build(d) { const a = G.assets[d.sym] || {}; return { from: bossName(), title: 'Make a statement',
+      body: `${esc(a.name)} (<b>${d.sym}</b>) reports earnings in 3 days. I want to see some conviction from you. Put serious money behind it.`,
+      choices: [['big', 'Go big: buy 30% of my book'], ['small', 'Play it safe: buy 10%'], ['pass', 'Pass on it']] }; },
+    resolve(d, k) {
+      const a = G.assets[d.sym]; if (!a) return 'That stock no longer trades.'; a.nextEarn = G.day + 3; a.earnBias = gauss() * 0.3;
+      if (k === 'pass') { G.career.favor--; return `${bossName()} looks disappointed. "Fortune favors the bold." (Your next promotion bonus will be smaller unless you win them back.)`; }
+      const amt = bookEq() * (k === 'big' ? 0.3 : 0.1); const r = execTrade(G.player, d.sym, 'buy', amt / (a.price * (1 + a.spread)), false);
+      if (k === 'big') G.career.favor++;
+      return r.ok ? `You bought ${qf(r.qty)} shares of ${d.sym} at ${px(r.price)}. Earnings hit in 3 days — good luck.` : `You couldn't place the trade (${r.msg}), but ${bossName()} noticed the attitude.`;
+    } },
+  trim: {
+    make() { return {}; },
+    build() { return { from: bossName(), title: 'Risk check', body: 'Markets feel frothy and our risk desk is nervous. Do you want to cut risk before something breaks?',
+      choices: [['trim', 'Sell half of every position'], ['hedge', 'Buy gold as a hedge (15% of book)'], ['stay', 'Stay the course']] }; },
+    resolve(d, k) {
+      if (k === 'trim') { for (const s of Object.keys(G.player.pos)) { const p = G.player.pos[s]; execTrade(G.player, s, p.q > 0 ? 'sell' : 'cover', Math.abs(p.q) / 2, false); } }
+      if (k === 'hedge') { if (tradeBlock('GOLD', 'buy')) return 'You can\'t trade gold yet — commodities are still locked. You stayed the course.'; const g = G.assets.GOLD; execTrade(G.player, 'GOLD', 'buy', bookEq() * 0.15 / (g.price * 1.001), false); }
+      if (Math.random() < 0.5) G.sched.push({ d: G.day + randi(3, 8), type: 'correction' });
+      return k === 'stay' ? 'You keep your positions. Time will tell.' : 'Done. Your book is safer now.';
+    } },
+  insider: {
+    make() { const st = tradStocks(); if (st.length < 2) return null; const t = pick(st), a = pick(st.filter(x => x !== t)); return { sym: t.sym, acq: a.sym }; },
+    build(d) { const t = G.assets[d.sym] || {}, a = G.assets[d.acq] || {}; return { from: 'Unknown number', title: 'Keep this quiet...',
+      body: `Hey, it's your old college roommate. I work at ${esc(a.name)}. We're about to announce a buyout of <b>${esc(t.name)} (${d.sym})</b> at a big premium — maybe next week. You didn't hear it from me. 🤐`,
+      choices: [['use', 'Use the tip'], ['ignore', 'Ignore it (freeze my trading in it)'], ['report', 'Report it to compliance']] }; },
+    resolve(d, k) {
+      const c = G.career; G.sched.push({ d: G.day + 5, type: 'tipMerger', sym: d.sym, acq: d.acq });
+      if (k === 'use') { c.insiderUsed = true; c.watch.push({ sym: d.sym, from: G.day, to: G.day + 6 }); return `Any shares of ${d.sym} you buy in the next 5 days could draw an investigation if the deal goes through. Trading on inside information is illegal in real life.`; }
+      c.blocked[d.sym] = G.day + 40;
+      if (k === 'report') { const b = Math.round(bookEq() * 0.02); G.player.cash += b; c.favor++; return `Compliance thanks you for your integrity and freezes your trading in ${d.sym}. You receive a ${money(b)} integrity bonus.`; }
+      return `You decide to stay clean. Trading in ${d.sym} is frozen for you for now.`;
+    } },
+  pump: {
+    make() { const a = pick(tradStocks()); return a && { sym: a.sym }; },
+    build(d) { const from = FIRMS[G.career.firm].boss && G.career.firm !== 'bank' ? bossName() : 'A senior broker'; const a = G.assets[d.sym] || {};
+      return { from, title: 'Help us move some shares', body: `The firm is quietly dumping a huge block of <b>${esc(a.name)} (${d.sym})</b>. I need you to tell your clients it's a strong buy. You'll get a fat commission.`,
+        choices: [['do', 'Do it (commission ≈ 5% of book)'], ['refuse', 'Refuse']] }; },
+    resolve(d, k) {
+      if (k === 'refuse') { if (G.career.firm === 'shady') G.career.favor--; return 'You refuse. Your conscience is clear, even if your boss isn\'t thrilled.'; }
+      const b = Math.round(bookEq() * 0.05); G.player.cash += b; scheduleInvest(b); G.sched.push({ d: G.day + 3, type: 'pumpDump', sym: d.sym });
+      return `You collect ${money(b)} in commissions. Let's hope nobody looks too closely.`;
+    } },
+  frontrun: {
+    make() { const a = pick(tradStocks()); return a && { sym: a.sym }; },
+    build(d) { const a = G.assets[d.sym] || {}; return { from: 'Trading desk', title: 'Big order incoming', body: `A pension fund just sent us an order to buy $500 million of <b>${esc(a.name)} (${d.sym})</b>. It'll push the price up when we execute it. Nobody else knows yet.`,
+      choices: [['do', 'Buy ahead of it (20% of book)'], ['no', 'Just execute the client order']] }; },
+    resolve(d, k) {
+      const a = G.assets[d.sym]; if (!a) return 'The order was cancelled.';
+      let out = 'You execute the client\'s order properly.';
+      if (k === 'do') { const r = execTrade(G.player, d.sym, 'buy', bookEq() * 0.2 / (a.price * (1 + a.spread)), false); if (r.ok) { scheduleInvest(r.qty * r.price * 0.08); out = `You bought ${qf(r.qty)} ${d.sym} before the client. Front-running is illegal — this could come back to bite you.`; } else out = `Your trade failed (${r.msg}).`; }
+      addImp(a, rand(0.06, 0.1), TPD * 2); return out;
+    } },
+  client: {
+    make() { const used = G.career.clients.map(c => c.name); const n = pick(CLIENT_NAMES.filter(x => !used.includes(x))); if (!n) return null; return { name: n, amt: Math.max(1000, Math.round(bookEq() * rand(0.15, 0.4) / 100) * 100) }; },
+    build(d) { return { from: d.name, title: 'New client', body: `I've heard good things about you. I'd like you to manage <b>${money(d.amt, 0)}</b> for me. Don't lose it.`,
+      choices: [['accept', 'Accept the money'], ['decline', 'Politely decline']] }; },
+    resolve(d, k) {
+      if (k !== 'accept') return `You decline. ${d.name} takes their money elsewhere.`;
+      deposit(G.player, d.amt); G.career.clients.push({ name: d.name, amt: d.amt, idx0: G.player.idx, d: G.day });
+      G.sched.push({ d: G.day + 60, type: 'clientEval', name: d.name });
+      return `${money(d.amt, 0)} added to your book. ${d.name} will check on their returns in 60 days.`;
+    } },
+  angry: {
+    make() { return {}; },
+    build() { const c = G.career.clients.filter(x => !x.left); const cl = c[c.length - 1] || { name: 'A client' }; return { from: cl.name, title: 'Where did my money go?!',
+      body: 'I just looked at my statement and I\'m furious. You\'ve lost a lot of money in the last few weeks. Give me one reason not to pull everything.',
+      choices: [['reassure', 'Reassure them: stick with the plan'], ['refund', 'Refund your fees (1% of book)']] }; },
+    resolve(d, k) {
+      const c = G.career.clients.filter(x => !x.left); const cl = c[c.length - 1]; if (!cl) return '';
+      if (k === 'refund') { const f = Math.round(bookEq() * 0.01); G.player.cash -= f; fixCash(G.player); return `You refund ${money(f, 0)}. ${cl.name} calms down and stays.`; }
+      if (Math.random() < 0.6) return `${cl.name} grumbles but agrees to stay.`;
+      const w = Math.min(Math.round(cl.amt * 0.5), Math.max(0, equity(G.player) * 0.5)); deposit(G.player, -w); fixCash(G.player); cl.amt -= w;
+      return `${cl.name} isn't convinced and withdraws ${money(w, 0)}.`;
+    } },
+  rivalCredit: {
+    make() { return brett() ? {} : null; },
+    build() { return { from: G.career.firm === 'own' ? 'An industry friend' : 'A coworker', title: 'Brett is taking credit',
+      body: 'In today\'s meeting, Brett Kingsley presented YOUR best trade idea as his own. Everyone clapped. He winked at you.',
+      choices: [['confront', 'Confront him in front of the boss'], ['ignore', 'Let it go'], ['outperform', 'Challenge him: better returns in 30 days']] }; },
+    resolve(d, k) {
+      const c = G.career;
+      if (k === 'confront') { if (Math.random() < 0.5) { c.favor++; return `${bossName()} checks the emails and backs you up. Brett is humiliated.`; } c.favor--; return 'It turns into a shouting match. The boss is annoyed with both of you.'; }
+      if (k === 'outperform') { const b = brett(); G.sched.push({ d: G.day + 30, type: 'rivalCheck', p: G.player.idx, r: b.idx }); return 'Challenge accepted. Whoever has the better return over the next 30 days wins bragging rights — and the boss will hear about it.'; }
+      return 'You let it slide. There will be other battles.';
+    } },
+  rivalChallenge: {
+    make() { return brett() && brett().alive ? {} : null; },
+    build() { return { from: 'Brett Kingsley', title: 'You vs me', body: 'Heard you think you\'re the best trader here. Prove it. Better return over the next 30 days. Loser buys the whole floor lunch. 😏',
+      choices: [['accept', 'Bring it on'], ['decline', 'Not interested']] }; },
+    resolve(d, k) { if (k === 'decline') return 'Brett laughs and calls you scared in the group chat.'; const b = brett(); G.sched.push({ d: G.day + 30, type: 'rivalCheck', p: G.player.idx, r: b.idx, lunch: true }); return 'It\'s on. 30 days.'; } },
+  rivalPoach: {
+    make() { const c = G.career.clients.filter(x => !x.left); return c.length ? { name: c.sort((a, b) => b.amt - a.amt)[0].name } : null; },
+    build(d) { return { from: 'Your assistant', title: 'Brett is circling your client', body: `Brett Kingsley has been calling <b>${esc(d.name)}</b>, trying to steal them as a client.`,
+      choices: [['dinner', 'Take them to a fancy dinner (0.5% of book)'], ['ignore', 'Ignore it']] }; },
+    resolve(d, k) {
+      const cl = G.career.clients.find(x => x.name === d.name && !x.left); if (!cl) return '';
+      if (k === 'dinner') { const f = Math.round(bookEq() * 0.005); G.player.cash -= f; fixCash(G.player); return `A ${money(f, 0)} steak dinner later, ${cl.name} is loyal as ever.`; }
+      if (Math.random() < 0.5) return `${cl.name} ignores Brett's calls. Phew.`;
+      const w = Math.min(Math.round(cl.amt * (G.player.idx / cl.idx0)), Math.max(0, equity(G.player) * 0.6)); deposit(G.player, -w); fixCash(G.player); cl.left = true;
+      return `${cl.name} leaves for Brett and takes ${money(w, 0)} with them.`;
+    } },
+};
+function careerSched(s) {
+  const c = G.career; if (!c) return; const a = s.sym ? G.assets[s.sym] : null;
+  const msg = (from, title, body, kind = '') => { c.inbox.unshift({ d: G.day, from, title, body: body.replace(/<[^>]+>/g, '') }); showModal({ title, html: `<div class="mail"><div class="mfrom">From: <b>${esc(from)}</b></div><p>${body}</p></div>`, buttons: [{ t: 'OK', cls: 'pri' }] }); };
+  switch (s.type) {
+    case 'tipMerger': if (a && G.assets[s.acq] && !a.merger) merger(s.sym, s.acq); break;
+    case 'correction': addImp(G.mkt, -rand(0.05, 0.1), 4 * TPD); news('📉 Stocks slide as worries about the economy spread', 'bad'); break;
+    case 'pumpDump': if (a) { gap(a, -rand(0.08, 0.15)); news(`📉 ${a.name} (${a.sym}) drops sharply as a large seller unloads shares`, 'bad', { sym: a.sym }); } break;
+    case 'invest': {
+      const chance = clamp(0.38 * FIRMS[c.firm].catchM * DIFF[G.diff].catchM, 0.1, 0.85);
+      if (Math.random() < chance) {
+        c.invest++; ach('busted'); const eq = bookEq(); const fine = Math.round(Math.max(eq * 0.1, s.profit * 2));
+        G.player.cash -= fine; fixCash(G.player);
+        let body = `Our investigation found evidence of illegal trading. You are fined <b>${money(fine, 0)}</b>.`;
+        if (G.diff === 'hard' || G.diff === 'insane') { c.rank = Math.max(0, c.rank - 2); c.rankStart = bookEq(); c.target = Math.round(c.rankStart * (1 + RANKS[c.rank].gain * FIRMS[c.firm].gainM)); UI.struct++; body += ` Your firm fires you from your position — you are demoted to <b>${RANKS[c.rank].t}</b>.`; }
+        msg('Securities Regulators — Enforcement Division', '🚔 BUSTED', body);
+        if (equity(G.player) <= 0) onBankrupt();
+      } else if (Math.random() < 0.5) msg('Your lawyer', '😅 Close call', 'Regulators asked some questions about your trading, but they dropped the inquiry. You got lucky this time.');
+      break; }
+    case 'clientEval': {
+      const cl = c.clients.find(x => x.name === s.name && !x.left); if (!cl) break; const ret = G.player.idx / cl.idx0 - 1;
+      if (ret >= 0) { const b = Math.round(cl.amt * 0.3); deposit(G.player, b); msg(cl.name, '😊 Happy client', `My account is up ${pct(ret, 1)}! I'm staying, and I've added ${money(b, 0)} more.`); }
+      else { const w = Math.min(Math.round(cl.amt * (1 + ret)), Math.max(0, equity(G.player) * 0.6)); deposit(G.player, -w); fixCash(G.player); cl.left = true; msg(cl.name, '😠 Client leaving', `My account is down ${pct(ret, 1)}. I'm pulling my ${money(w, 0)} out. Goodbye.`); }
+      break; }
+    case 'rivalCheck': {
+      const b = brett(); if (!b) break; const me = G.player.idx / s.p - 1, him = b.alive ? b.idx / s.r - 1 : -1;
+      if (me > him) { const bonus = Math.round(bookEq() * 0.05); G.player.cash += bonus; c.favor++; msg(bossName(), '🏆 You beat Brett', `Over 30 days you returned ${pct(me, 1)} vs Brett's ${pct(him, 1)}. ${s.lunch ? 'Brett buys lunch for the whole floor. ' : ''}Here's a ${money(bonus, 0)} bonus.`); }
+      else { c.favor--; msg('Brett Kingsley', '😏 Brett wins', `${pct(him, 1)} vs your ${pct(me, 1)}. Better luck next time, rookie.${s.lunch ? ' Lunch is on you.' : ''}`); if (s.lunch) { G.player.cash -= 300; fixCash(G.player); } }
+      break; }
+  }
+}
+
+// =====================================================================
+//   CHALLENGE LEVELS
+// =====================================================================
+function setupLevel(o) { const L = LEVELS.find(l => l.id === o.levelId); G.level = { id: L.id }; for (const [d, ev] of L.events) G.sched.push({ d, type: 'lvl', ev }); }
+function levelEvent(ev) {
+  const [k, arg] = ev.split(':');
+  switch (k) {
+    case 'earnSeason': for (const a of stocks()) a.nextEarn = G.day + randi(1, 14); news('📊 Earnings season begins! Most companies report over the next two weeks.', 'neutral', { popup: true, title: '📊 EARNINGS SEASON' }); break;
+    case 'sectorNews': sectorNews(); sectorNews(); companyNews(); break;
+    case 'bear': addImp(G.mkt, -0.25, 30 * TPD); news('🐻 Recession fears grip Wall Street. Economists warn of a long bear market.', 'bad', { popup: true, title: '🐻 BEAR MARKET' }); break;
+    case 'squeeze': squeeze(); break;
+    case 'bubble': bubble(arg); break;
+    case 'crash': crash(false); break;
+    case 'bigcrash': crash(true); break;
+    case 'boom': boom(); break;
+    case 'cryptoCrash': addImp(G.cry, -0.35, 5 * TPD); news('₿ Crypto crash! Coins plunge as a major exchange collapses.', 'bad', { popup: true, title: '₿ CRYPTO CRASH' }); break;
+    case 'memePump': memePump(null, false); memePump(null, Math.random() < 0.3); break;
+    case 'rug': rugPull(); break;
+    case 'cryptoBoom': addImp(G.cry, 0.45, 8 * TPD); news('₿ Crypto is back! Corecoin surges as big investors buy in.', 'good', { popup: true, title: '₿ CRYPTO RALLY' }); break;
+    case 'macro': { const m = MACRO.find(x => x.k === arg); if (m) macroNews(Object.assign({}, m, { popup: true })); break; }
+  }
+}
+function levelState() {
+  const L = LEVEL(), eq = equity(G.player), me = G.player.idx - 1; let rivalOk = true, rivalTxt = '';
+  if (L.rival) { const r = G.rivals.find(x => x.name === L.rival); rivalOk = !r.alive || me > r.idx - 1; rivalTxt = `${L.rival}: ${r.alive ? pct(r.idx - 1, 1) : 'BUST'}`; }
+  if (L.rivalTop) { const lb = leaderboard(); rivalOk = lb[0].you; rivalTxt = `Leaderboard: #${lb.findIndex(x => x.you) + 1}`; }
+  return { L, eq, cashOk: eq >= L.target, rivalOk, rivalTxt, daysLeft: L.days - G.day };
+}
+function levelDaily() {
+  const st = levelState();
+  if (st.cashOk && st.rivalOk) levelEnd(true);
+  else if (st.daysLeft <= 0) levelEnd(false, 'Time ran out.');
+}
+function levelEnd(win, why) {
+  G.over = true; try { localStorage.removeItem(SLOT.level); } catch (e) { }
+  const L = LEVEL(), eq = equity(G.player), next = LEVELS.find(l => l.id === L.id + 1);
+  if (win) {
+    const score = Math.round(((eq / L.cash) * 1000 + Math.max(0, L.days - G.day) * 20) * DIFF[G.diff].scoreM);
+    const b = GLOBAL.levels[L.id] || {}; const isBest = !b.score || score > b.score; const isFast = !b.days || G.day < b.days;
+    GLOBAL.levels[L.id] = { score: Math.max(score, b.score || 0), days: Math.min(G.day, b.days || 1e9), diff: isBest ? G.diff : b.diff };
+    GLOBAL.unlocked = Math.max(GLOBAL.unlocked, L.id + 1); saveGlobal();
+    ach('level_clear'); if (G.diff === 'insane') ach('insane_win'); if (LEVELS.every(l => GLOBAL.levels[l.id])) ach('all_levels');
+    showModal({ title: '🏆 LEVEL CLEAR!', html: `<p class="big">${esc(L.name)} complete in <b>${G.day}</b> days.</p>
+      <div class="kv"><span>Final net worth</span><b class="up">${money(eq)}</b></div>
+      <div class="kv"><span>Score</span><b>${score.toLocaleString()} ${isBest ? '<span class="badge">NEW BEST</span>' : ''}</b></div>
+      <div class="kv"><span>Best time</span><b>${GLOBAL.levels[L.id].days} days ${isFast ? '<span class="badge">NEW BEST</span>' : ''}</b></div>
+      <div class="kv"><span>Difficulty</span><b>${DIFF[G.diff].name} (x${DIFF[G.diff].scoreM} score)</b></div>`,
+      buttons: [next ? { t: 'Next level ▶', cls: 'pri', fn: () => startLevel(next.id, G.diff, G.name) } : null, { t: 'Level select', fn: levelSelect }, { t: 'Main menu', fn: mainMenu }].filter(Boolean) });
+  } else {
+    showModal({ title: '❌ LEVEL FAILED', html: `<p class="big">${why}</p><div class="kv"><span>Final net worth</span><b>${money(eq)}</b></div><div class="kv"><span>Goal</span><b>${money(L.target)}</b></div>`,
+      buttons: [{ t: 'Retry', cls: 'pri', fn: () => startLevel(L.id, G.diff, G.name) }, { t: 'Level select', fn: levelSelect }, { t: 'Main menu', fn: mainMenu }] });
+  }
+}
+
+// =====================================================================
+//   UI: MODALS, TOASTS
+// =====================================================================
+function showModal(o) {
+  if (UI.modal) { UI.mq.push(o); return; }
+  UI.modal = true; const ov = $('overlay'); ov.innerHTML = '';
+  const m = document.createElement('div'); m.className = 'modal ' + (o.cls || '');
+  m.innerHTML = (o.title ? `<h2>${o.title}</h2>` : '') + `<div class="mb">${o.html || ''}</div>`;
+  const bb = document.createElement('div'); bb.className = 'mbtns';
+  for (const b of (o.buttons || [])) {
+    const e = document.createElement('button'); e.className = b.cls || ''; e.textContent = b.t;
+    e.onclick = () => { if (b.keep && b.fn) { b.fn(m); return; } closeModal(); if (b.fn) b.fn(m); refresh(true); };
+    bb.appendChild(e);
+  }
+  m.appendChild(bb); ov.appendChild(m); ov.style.display = 'flex';
+  if (o.onShow) o.onShow(m);
+}
+function closeModal() {
+  UI.modal = false; $('overlay').style.display = 'none'; $('overlay').innerHTML = '';
+  if (UI.mq.length) { const n = UI.mq.shift(), gen = UI.gen; setTimeout(() => { if (gen === UI.gen) showModal(n); }, 0); }
+}
+function toast(msg, kind = '') {
+  if (!UI.ready || (G && G.pre)) return;
+  const box = $('toasts'); while (box.children.length > 3) box.firstChild.remove();
+  const t = document.createElement('div'); t.className = 'toast ' + kind; t.innerHTML = msg; box.appendChild(t);
+  setTimeout(() => t.classList.add('out'), 4200); setTimeout(() => t.remove(), 4700);
+}
+function popupNews(title, text, kind) {
+  showModal({ title, cls: 'news', html: `<p class="big">${esc(text)}</p><p class="mut">${dstr(G.day)} · The game is paused.</p>`, buttons: [{ t: 'Continue', cls: 'pri' }] });
+}
+document.addEventListener('click', e => {
+  const o = e.target.closest('.opt');
+  if (o && o.dataset.g) { o.parentElement.querySelectorAll('.opt').forEach(x => x.classList.remove('on')); o.classList.add('on'); const ci = o.closest('.modal') && o.closest('.modal').querySelector('#customCash'); if (o.dataset.g === 'cash' && ci) ci.style.display = o.dataset.v === 'custom' ? 'block' : 'none'; }
+  if (!e.target.closest('#indWrap')) $('indMenu').classList.remove('open');
+});
+const optVal = (m, g) => { const o = m.querySelector(`.opt.on[data-g="${g}"]`); return o ? o.dataset.v : null; };
+function optGroup(g, items, sel, colsCls = '') {
+  return `<div class="opts ${colsCls}">${items.map(([v, t, s]) => `<div class="opt ${v === sel ? 'on' : ''}" data-g="${g}" data-v="${v}"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</div>`).join('')}</div>`;
+}
+
+// =====================================================================
+//   MAIN LOOP
+// =====================================================================
+let lastTs = 0, acc = 0, lastSlow = 0;
+function paused() { return !G || G.over || G.speed === 0 || UI.modal || UI.tut !== null || UI.menu; }
+function loop(ts) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(250, ts - lastTs); lastTs = ts;
+  if (paused()) { acc = 0; if (UI.dirty) refresh(); return; }
+  acc += dt * G.speed; let n = 0;
+  while (acc >= BASE_MS && n < 12) {
+    acc -= BASE_MS; tick(); n++;
+    if (G.over || UI.modal) { acc = 0; break; }
+  }
+  if (n) refresh();
+}
+function refresh(force) {
+  if (!G || !UI.ready) return; UI.dirty = false;
+  const now = performance.now();
+  renderHdr(); updWL(); updTicketInfo(); drawChart(); updTicker();
+  if (force || now - lastSlow > 300) { lastSlow = now; renderDetails(); }
+  if (force || UI.dirtyBottom || now - UI.lastBottom > 600) { UI.lastBottom = now; UI.dirtyBottom = false; renderBottom(); }
+}
+function setSpeed(s) { if (!G) return; if (s > 0) UI.lastSpeed = s; G.speed = s; renderSpeeds(); }
+document.addEventListener('keydown', e => {
+  if (!G || $('app').style.visibility !== 'visible') return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') { if (e.key === 'Enter' && e.target.closest('#ticket')) placeOrder(); return; }
+  if (UI.modal || UI.tut !== null) return;
+  if (e.code === 'Space') { e.preventDefault(); setSpeed(G.speed ? 0 : (UI.lastSpeed || 1)); }
+  else if (['1', '2', '3', '4'].includes(e.key)) setSpeed(SPEEDS[+e.key]);
+  else if (e.key === 'Escape') { CH.tool = 'cursor'; CH.draft = null; renderTools(); }
+});
+window.addEventListener('resize', () => refresh(true));
+window.addEventListener('beforeunload', () => { if (G && !G.over && UI.ready) save(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.over && UI.ready) save(); });
+
+// =====================================================================
+//   STATIC UI BUILD
+// =====================================================================
+function buildStatic() {
+  $('tfs').innerHTML = Object.keys(TF).map(k => `<button data-tf="${k}">${k}</button>`).join('');
+  $('tfs').onclick = e => { const b = e.target.closest('button'); if (!b) return; CH.tf = b.dataset.tf; resetView(); renderTFs(); refresh(); };
+  const inds = [['vol', 'Volume', '#5d6170'], ['sma20', 'SMA 20', '#f7c948'], ['sma50', 'SMA 50', '#2962ff'], ['ema9', 'EMA 9', '#e040fb'], ['bb', 'Bollinger Bands (20, 2)', '#26c6da'], ['rsi', 'RSI (14)', '#7e57c2'], ['macd', 'MACD (12, 26, 9)', '#ff9800']];
+  $('indMenu').innerHTML = inds.map(([k, t, c]) => `<label><input type="checkbox" data-ind="${k}" ${CH.ind[k] ? 'checked' : ''}><span class="dot" style="background:${c}"></span>${t}</label>`).join('');
+  $('indMenu').onchange = e => { const k = e.target.dataset.ind; if (k) { CH.ind[k] = e.target.checked; refresh(); } };
+  $('indBtn').onclick = e => { e.stopPropagation(); $('indMenu').classList.toggle('open'); };
+  $('speeds').innerHTML = SPEEDS.map(s => `<button data-s="${s}" title="${s ? s + 'x speed' : 'Pause (Space)'}">${s ? s + 'x' : '⏸'}</button>`).join('');
+  $('speeds').onclick = e => { const b = e.target.closest('button'); if (b) setSpeed(+b.dataset.s); };
+  $('toolbar').onclick = e => { const b = e.target.closest('button[data-tool]'); if (b) { CH.tool = b.dataset.tool; CH.draft = null; renderTools(); } };
+  $('clearDraw').onclick = () => { if (G) { delete G.drawings[UI.sel]; refresh(); } };
+  $('resetView').onclick = () => { resetView(); refresh(); };
+  $('wlTabs').onclick = e => { const b = e.target.closest('button'); if (b) { UI.wlTab = b.dataset.t; buildWL(); } };
+  $('wl').onclick = e => { const r = e.target.closest('.wr'); if (r) selectSym(r.dataset.s); };
+  $('btabs').onclick = e => { const b = e.target.closest('button'); if (b) { UI.btab = b.dataset.t; renderBTabs(); renderBottom(); } };
+  initChartEvents();
+}
+function renderTFs() { for (const b of $('tfs').children) b.classList.toggle('on', b.dataset.tf === CH.tf); }
+function renderSpeeds() { for (const b of $('speeds').children) b.classList.toggle('on', +b.dataset.s === (G ? G.speed : 0)); }
+function renderTools() { for (const b of $('toolbar').querySelectorAll('button[data-tool]')) b.classList.toggle('on', b.dataset.tool === CH.tool); }
+function selectSym(sym) {
+  if (!G.assets[sym]) return; UI.sel = sym; const a = G.assets[sym];
+  if (a.type !== UI.wlTab) { UI.wlTab = a.type; }
+  CH.draft = null; resetView(); buildWL(); buildTicket(); refresh(true);
+}
+function enterGame() {
+  $('menuScreen').style.display = 'none'; $('app').style.visibility = 'visible'; UI.menu = false; UI.ready = true;
+  UI.gen = (UI.gen || 0) + 1; UI.mq = []; $('toasts').innerHTML = ''; $('tickerInner').innerHTML = ''; UI.tickPend = null; UI.struct++; UI.wlKey = ''; UI.newsKey = ''; UI.tAction = 'buy'; UI.tType = 'market';
+  if (!G.assets[UI.sel]) UI.sel = Object.keys(G.assets)[0];
+  UI.wlTab = G.assets[UI.sel].type; UI.btab = G.mode === 'level' ? 'goal' : G.mode === 'career' ? 'career' : 'pos';
+  G.speed = 1; UI.lastSpeed = 1;
+  renderTFs(); renderSpeeds(); renderTools(); renderBTabs(); buildWL(); buildTicket(); resetView(); refresh(true);
+}
+
+// =====================================================================
+//   HEADER, TICKER
+// =====================================================================
+function renderHdr() {
+  const a = G.assets[UI.sel]; if (!a) return;
+  const ch = a.price / prevClose(a) - 1;
+  $('hdr').innerHTML = `<span class="s">${a.sym}</span><span class="n">${esc(a.name)}</span><span class="p ${cls(ch)}">${px(a.price)}</span><span class="${cls(ch)}">${pct(ch)}</span>`;
+  $('date').innerHTML = `Day ${G.day}<br>${dstr(G.day)}`;
+  const eq = equity(G.player), last = G.player.net.length ? G.player.net[G.player.net.length - 1][1] : eq, dc = eq - G.player.lastEq;
+  $('nw').innerHTML = `<div class="v">${money(eq)}</div><div class="c ${cls(dc)}">${dc >= 0 ? '+' : ''}${money(dc)} today · ${pct(G.player.idx - 1, 1)} total</div>`;
+  let g = '';
+  if (G.mode === 'level') {
+    const st = levelState(); const prog = clamp((st.eq - st.L.cash) / (st.L.target - st.L.cash), 0, 1);
+    g = `🎯 <span>${moneyK(st.eq)} / ${moneyK(st.L.target)}</span><div class="bar"><i style="width:${prog * 100}%"></i></div><span class="${st.daysLeft <= 7 ? 'dn' : 'mut'}">${st.daysLeft}d left</span>${st.rivalTxt ? `<span class="${st.rivalOk ? 'up' : 'dn'}">${st.rivalTxt}</span>` : ''}`;
+  } else if (G.mode === 'career') {
+    const c = G.career; const prog = c.target ? clamp((eq - c.rankStart) / (c.target - c.rankStart), 0, 1) : 1;
+    g = `💼 <b>${RANKS[c.rank].t}</b><div class="bar"><i style="width:${prog * 100}%"></i></div><span class="mut">${c.target ? 'next: ' + moneyK(c.target) : 'CEO'}</span>`;
+  } else g = `<span class="tag">Sandbox · ${DIFF[G.diff].name}</span>`;
+  if (UI.goalHTML !== g) { $('goal').innerHTML = g; UI.goalHTML = g; }
+}
+function updTicker() {
+  const key = G.news.length + '|' + (G.news[0] ? G.news[0].t : '');
+  if (key === UI.newsKey) return; UI.newsKey = key;
+  const items = G.news.slice(0, 14);
+  const col = k => k === 'good' ? 'var(--g)' : k === 'bad' ? 'var(--r)' : 'var(--m)';
+  const html = items.length ? items.map(n => `<span><i class="news-k" style="background:${col(n.k)}"></i><b class="mut">${dshort(n.d)}</b> ${esc(n.t)}</span>`).join('') : '<span class="mut">Welcome to Trade Theory. Markets are open. Headlines will appear here.</span>';
+  const el = $('tickerInner');
+  if (!el.dataset.ok) { el.dataset.ok = 1; el.addEventListener('animationiteration', () => { if (UI.tickPend) { applyTicker(UI.tickPend); UI.tickPend = null; } }); }
+  if (!el.innerHTML || el.dataset.ph === '1') applyTicker(html); else UI.tickPend = html;
+  el.dataset.ph = items.length ? '0' : '1';
+}
+function applyTicker(html) { const el = $('tickerInner'); el.innerHTML = html + html; el.style.animationDuration = Math.max(20, el.scrollWidth / 2 / 70) + 's'; }
+
+// =====================================================================
+//   WATCHLIST
+// =====================================================================
+const WL_TABS = [['stock', 'Stocks'], ['etf', 'ETFs'], ['crypto', 'Crypto'], ['commodity', 'Commod.']];
+function buildWL() {
+  $('wlTabs').innerHTML = WL_TABS.map(([k, t]) => `<button data-t="${k}" class="${UI.wlTab === k ? 'on' : ''}">${typeBlock(k) ? '🔒 ' : ''}${t}</button>`).join('');
+  const list = ofType(UI.wlTab);
+  if (UI.wlTab === 'stock') list.sort((a, b) => Object.keys(SECTORS).indexOf(a.sector) - Object.keys(SECTORS).indexOf(b.sector) || a.sym.localeCompare(b.sym));
+  else if (UI.wlTab === 'crypto') list.sort((a, b) => (a.sub === 'major' ? 0 : 1) - (b.sub === 'major' ? 0 : 1) || a.sym.localeCompare(b.sym));
+  let h = '', lastSec = null; const blk = typeBlock(UI.wlTab);
+  if (blk) h += `<div class="lockmsg">${blk}. You can still view charts.</div>`;
+  h += `<div class="wh"><span>Symbol</span><span></span><span class="r">Last</span><span class="r">Chg%</span></div>`;
+  for (const a of list) {
+    const sec = a.type === 'stock' ? SECTORS[a.sector].name : a.type === 'crypto' ? (a.sub === 'major' ? 'Major coins' : 'Meme coins') : null;
+    if (sec && sec !== lastSec) { h += `<div class="wsec">${sec}</div>`; lastSec = sec; }
+    h += `<div class="wr ${a.sym === UI.sel ? 'sel' : ''}" data-s="${a.sym}"><span class="ws">${a.sym}<span class="own" id="wo_${a.sym}"></span></span><span class="wn">${esc(a.name)}</span><span class="wp" id="wp_${a.sym}"></span><span class="wc" id="wc_${a.sym}"></span></div>`;
+  }
+  $('wl').innerHTML = h; UI.wlKey = UI.struct + UI.wlTab; updWL();
+}
+function updWL() {
+  if (UI.wlKey !== UI.struct + UI.wlTab) { buildWL(); return; }
+  for (const a of ofType(UI.wlTab)) {
+    const p = $('wp_' + a.sym); if (!p) continue; const ch = a.price / prevClose(a) - 1;
+    p.textContent = px(a.price); const c = $('wc_' + a.sym); c.textContent = pct(ch); c.className = 'wc ' + cls(ch);
+    const pos = G.player.pos[a.sym]; $('wo_' + a.sym).textContent = pos ? (pos.q > 0 ? '●' : '○') : '';
+  }
+}
+
+// =====================================================================
+//   DETAILS PANEL
+// =====================================================================
+function renderDetails() {
+  const a = G.assets[UI.sel]; if (!a) return;
+  if (document.activeElement && document.activeElement.id === 'alertPrice') return;
+  const pc = prevClose(a), c = a.cur, h = a.hist.slice(-365);
+  const hi52 = Math.max(c[2], ...h.map(x => x[2])), lo52 = Math.min(c[3], ...h.map(x => x[3]));
+  const sub = a.type === 'stock' ? SECTORS[a.sector].name : a.type === 'etf' ? 'ETF' : a.type === 'crypto' ? (a.sub === 'meme' ? 'Meme coin' : 'Crypto') : 'Commodity';
+  let rows = `<div><span>Prev close</span><b>${px(pc)}</b></div><div><span>Open</span><b>${px(c[1])}</b></div>
+    <div><span>Day range</span><b>${px(c[3])}–${px(c[2])}</b></div><div><span>Volume</span><b>${volf(c[5])}</b></div>
+    <div><span>52W low</span><b>${px(lo52)}</b></div><div><span>52W high</span><b>${px(hi52)}</b></div>`;
+  if (a.type === 'stock') rows += `<div><span>Div yield</span><b>${a.yld ? (a.yld * 100).toFixed(2) + '%' : '—'}</b></div><div><span>Earnings</span><b>${a.nextEarn - G.day <= 0 ? 'today' : 'in ' + (a.nextEarn - G.day) + 'd'}</b></div>
+    <div><span>Short int.</span><b class="${a.si > 0.2 ? 'yel' : ''}">${(a.si * 100).toFixed(1)}%</b></div><div><span>Spread</span><b>${(a.spread * 100).toFixed(2)}%</b></div>`;
+  else rows += `<div><span>Spread</span><b>${(a.spread * 100).toFixed(2)}%</b></div><div><span>Fee</span><b>${a.type === 'crypto' ? '1%' : '$0'}</b></div>`;
+  let extra = '';
+  if (a.merger) extra += `<div class="mpos yel">🤝 Being acquired for ${money(a.merger.offer)}/share on ${dstr(a.merger.day)}</div>`;
+  if (a.si > 0.2 && a.type === 'stock') extra += `<div class="mpos yel">⚠️ Heavily shorted — squeeze risk</div>`;
+  const p = G.player.pos[a.sym];
+  if (p) { const v = p.q * a.price, pl = (a.price - p.avg) * p.q; extra += `<div class="mpos">Your position: <b>${p.q > 0 ? 'LONG' : 'SHORT'} ${qf(p.q)}</b> @ ${px(p.avg)} · ${money(Math.abs(v))} · <b class="${cls(pl)}">${money(pl)} (${pct(pl / Math.abs(p.avg * p.q))})</b></div>`; }
+  const alertLock = orderBlock();
+  $('details').innerHTML = `<div class="dh"><b>${a.sym}</b><span class="tag">${sub}</span></div><div class="desc" title="${esc(a.desc)}">${esc(a.name)} — ${esc(a.desc)}</div><div class="dg">${rows}</div>${extra}
+    <div class="alertrow">${alertLock ? `<span class="mut" style="font-size:11px">🔔 Alerts: ${alertLock.replace('🔒 Limit & stop orders', '')}</span>` : `<input id="alertPrice" type="number" step="any" placeholder="Alert price"><button class="sm" onclick="addAlert()">🔔 Set alert</button>`}</div>`;
+}
+function addAlert() {
+  const a = G.assets[UI.sel], v = parseFloat($('alertPrice').value); if (!(v > 0)) return;
+  G.player.alerts.push({ id: G.nextId++, sym: a.sym, price: v, dir: v >= a.price ? 'above' : 'below' });
+  toast(`🔔 Alert set: ${a.sym} ${v >= a.price ? '≥' : '≤'} ${px(v)}`); $('alertPrice').value = ''; $('alertPrice').blur(); UI.dirtyBottom = true; refresh(true);
+}
+
+// =====================================================================
+//   ORDER TICKET
+// =====================================================================
+function setTAction(k) { UI.tAction = k; buildTicket(); refresh(); }
+function buildTicket() {
+  const a = G.assets[UI.sel]; if (!a) { $('ticket').innerHTML = ''; return; }
+  const oldQ = $('tQty') ? $('tQty').value : '';
+  const acts = [['buy', 'Buy', 'buy'], ['sell', 'Sell', 'sell'], ['short', 'Short', 'sell'], ['cover', 'Cover', 'buy']];
+  const ob = orderBlock(); if (ob && UI.tType !== 'market') UI.tType = 'market';
+  const hint = { buy: { limit: 'Buys only if the price drops to your limit or lower.', stop: 'Buys once the price rises to your stop (breakout entry).' },
+    sell: { limit: 'Sells only if the price rises to your limit or higher (take profit).', stop: 'Stop-loss: sells if the price falls to your stop.' },
+    short: { limit: 'Shorts only if the price rises to your limit or higher.', stop: 'Shorts once the price falls to your stop (breakdown entry).' },
+    cover: { limit: 'Covers only if the price drops to your limit or lower (take profit).', stop: 'Stop-loss for shorts: covers if the price rises to your stop.' } };
+  const isBuy = UI.tAction === 'buy' || UI.tAction === 'cover';
+  $('ticket').innerHTML = `<div class="acts">${acts.map(([k, t, c]) => `<button class="${c} ${UI.tAction === k ? 'on' : ''}" onclick="setTAction('${k}')">${t}</button>`).join('')}</div>
+    <div class="trow"><label>Order</label><select id="tType"><option value="market">Market</option><option value="limit" ${ob ? 'disabled' : ''}>Limit${ob ? ' 🔒' : ''}</option><option value="stop" ${ob ? 'disabled' : ''}>Stop${ob ? ' 🔒' : ''}</option></select></div>
+    ${UI.tType !== 'market' ? `<div class="trow"><label>${UI.tType === 'limit' ? 'Limit' : 'Stop'} $</label><input id="tPrice" type="number" step="any" value="${+a.price.toPrecision(5)}"></div><div class="mut" style="font-size:11px;margin:-2px 0 6px">${hint[UI.tAction][UI.tType]}</div>` : ''}
+    <div class="trow"><label>Amount</label><input id="tQty" type="number" min="0" step="any" placeholder="0" value="${oldQ}"><div class="unit"><button id="uSh" class="${UI.tUnit === 'sh' ? 'on' : ''}">Qty</button><button id="uUsd" class="${UI.tUnit === 'usd' ? 'on' : ''}">$</button></div></div>
+    <div class="quick"><button data-f=".25">25%</button><button data-f=".5">50%</button><button data-f=".75">75%</button><button data-f="1">Max</button></div>
+    <div class="tinfo" id="tinfo"></div>
+    <button id="placeBtn" class="${isBuy ? 'gbtn' : 'rbtn'}">${UI.tAction.toUpperCase()} ${a.sym}</button><div id="tmsg"></div>`;
+  $('tType').value = UI.tType;
+  $('tType').onchange = e => { UI.tType = e.target.value; buildTicket(); };
+  $('uSh').onclick = () => { convertUnit('sh'); }; $('uUsd').onclick = () => { convertUnit('usd'); };
+  $('ticket').querySelector('.quick').onclick = e => { const b = e.target.closest('button'); if (!b) return; const mx = maxQty(); let q = mx * +b.dataset.f; $('tQty').value = UI.tUnit === 'usd' ? (q * refPrice()).toFixed(2) : (+q.toFixed(4)).toString(); updTicketInfo(); };
+  $('tQty').oninput = updTicketInfo; if ($('tPrice')) $('tPrice').oninput = updTicketInfo;
+  $('placeBtn').onclick = placeOrder;
+  updTicketInfo();
+}
+function convertUnit(u) { if (u === UI.tUnit) return; const q = ticketQty(); UI.tUnit = u; const v = q > 0 ? (u === 'usd' ? (q * refPrice()).toFixed(2) : (+q.toFixed(4)).toString()) : ''; buildTicket(); $('tQty').value = v; updTicketInfo(); }
+function refPrice() {
+  const a = G.assets[UI.sel]; const [bid, ask] = bidAsk(a);
+  if (UI.tType !== 'market' && $('tPrice')) { const v = parseFloat($('tPrice').value); if (v > 0) return v; }
+  return (UI.tAction === 'buy' || UI.tAction === 'cover') ? ask : bid;
+}
+function ticketQty() { const el = $('tQty'); if (!el) return 0; const v = parseFloat(el.value); if (!(v > 0)) return 0; return UI.tUnit === 'usd' ? v / refPrice() : v; }
+function maxQty() {
+  const a = G.assets[UI.sel], P = G.player, p = P.pos[a.sym], fr = feeRate(a), rp = refPrice();
+  if (UI.tAction === 'buy') return Math.max(0, P.cash / (rp * (1 + fr)) * 0.9999);
+  if (UI.tAction === 'sell') return p && p.q > 0 ? p.q : 0;
+  if (UI.tAction === 'cover') return p && p.q < 0 ? -p.q : 0;
+  const { S } = expo(P); return Math.max(0, (equity(P) * Math.max(1, maxLev()) - S) / rp * 0.999);
+}
+function updTicketInfo() {
+  const el = $('tinfo'); if (!el || !G.assets[UI.sel]) return;
+  const a = G.assets[UI.sel], P = G.player, q = ticketQty(), rp = refPrice(), fr = feeRate(a), isBuy = UI.tAction === 'buy' || UI.tAction === 'cover';
+  const gross = q * rp, fee = gross * fr, tot = isBuy ? gross + fee : gross - fee; const p = P.pos[a.sym];
+  const blk = tradeBlock(a.sym, UI.tAction);
+  const powerLbl = UI.tAction === 'short' ? 'Short power' : 'Cash';
+  const power = UI.tAction === 'short' ? Math.max(0, equity(P) * Math.max(1, maxLev()) - expo(P).S) : P.cash;
+  el.innerHTML = `<div><span>${UI.tUnit === 'usd' ? 'Quantity ≈' : 'Price ≈'}</span><b>${UI.tUnit === 'usd' ? qf(q) : px(rp)}</b></div>
+    <div><span>Est. ${isBuy ? 'cost' : 'proceeds'}${fr ? ' (incl. 1% fee)' : ''}</span><b>${money(tot)}</b></div>
+    <div><span>${powerLbl}</span><b>${money(power)}</b></div>
+    <div><span>Position</span><b>${p ? (p.q > 0 ? 'Long ' : 'Short ') + qf(p.q) : 'None'}</b></div>
+    ${blk ? `<div class="yel" style="display:block">${blk}</div>` : ''}`;
+  const btn = $('placeBtn'); if (btn) btn.disabled = !!blk || G.over;
+}
+function tmsg(t, c = '') { const m = $('tmsg'); if (m) { m.className = c; m.innerHTML = t; } }
+function placeOrder() {
+  if (!G || G.over) return; const a = G.assets[UI.sel]; if (!a) return; const act = UI.tAction;
+  const blk = tradeBlock(a.sym, act); if (blk) return tmsg(blk, 'dn');
+  const q = ticketQty(); if (!(q > 0)) return tmsg('Enter an amount first', 'dn');
+  if (UI.tType === 'market') {
+    const r = execTrade(G.player, a.sym, act, q, false);
+    if (r.ok) { tmsg(`✅ ${act.toUpperCase()} ${qf(r.qty)} ${a.sym} @ ${px(r.price)}${r.pnl !== null ? ` · P/L <b class="${cls(r.pnl)}">${money(r.pnl)}</b>` : ''}`); $('tQty').value = ''; }
+    else tmsg(r.msg, 'dn');
+  } else {
+    const ob = orderBlock(); if (ob) return tmsg(ob, 'dn');
+    const pr = parseFloat($('tPrice').value); if (!(pr > 0)) return tmsg('Enter a price', 'dn');
+    const p = G.player.pos[a.sym];
+    if (act === 'sell' && !(p && p.q > 0)) return tmsg('You have no shares to sell', 'dn');
+    if (act === 'cover' && !(p && p.q < 0)) return tmsg('You have no short to cover', 'dn');
+    if (act === 'buy' && p && p.q < 0) return tmsg('You are short. Use Cover.', 'dn');
+    if (act === 'short' && p && p.q > 0) return tmsg('You own shares. Sell first.', 'dn');
+    G.player.orders.push({ id: G.nextId++, sym: a.sym, action: act, type: UI.tType, price: pr, qty: Math.floor(q * 1e4) / 1e4, d: G.day });
+    tmsg(`📋 ${UI.tType.toUpperCase()} ${act.toUpperCase()} ${qf(q)} ${a.sym} @ ${px(pr)} placed`, 'up'); $('tQty').value = '';
+  }
+  UI.dirtyBottom = true; refresh(true);
+}
+function closePos(sym) { const r = closePosition(G.player, sym, false); if (!r.ok) toast(r.msg, 'bad'); else toast(`Closed ${sym}: P/L <b class="${cls(r.pnl)}">${money(r.pnl)}</b>`, r.pnl >= 0 ? 'good' : 'bad'); refresh(true); }
+function cancelOrder(id) { G.player.orders = G.player.orders.filter(o => o.id !== id); refresh(true); }
+function cancelAlert(id) { G.player.alerts = G.player.alerts.filter(o => o.id !== id); refresh(true); }
+
+// =====================================================================
+//   BOTTOM PANEL
+// =====================================================================
+function btabList() {
+  const t = [['pos', 'Positions'], ['ord', 'Orders & Alerts'], ['hist', 'History'], ['news', 'News'], ['lb', '🏁 Leaderboard'], ['acct', 'Account & Margin']];
+  if (G.mode === 'level') t.unshift(['goal', '🎯 Goal']);
+  if (G.mode === 'career') t.unshift(['career', '💼 Career']);
+  t.push(['stats', 'Stats'], ['ach', '🏆 Achievements']); return t;
+}
+function renderBTabs() {
+  const list = btabList(); if (!list.find(x => x[0] === UI.btab)) UI.btab = 'pos';
+  $('btabs').innerHTML = list.map(([k, t]) => `<button data-t="${k}" class="${UI.btab === k ? 'on' : ''}">${t}${k === 'pos' ? ` (${Object.keys(G.player.pos).length})` : k === 'ord' ? ` (${G.player.orders.length + G.player.alerts.length})` : ''}</button>`).join('');
+}
+function renderBottom() {
+  if (!G) return; const box = $('bcontent');
+  if (document.activeElement && box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  renderBTabs();
+  const P = G.player; let h = '';
+  switch (UI.btab) {
+    case 'pos': {
+      const rows = Object.entries(P.pos);
+      if (!rows.length) { h = '<div class="empty">No open positions. Pick an asset and use the order ticket to trade.</div>'; break; }
+      let tv = 0, tp = 0;
+      h = `<table><tr><th>Symbol</th><th class="l">Side</th><th>Qty</th><th>Avg price</th><th>Last</th><th>Value</th><th>Unrealized P/L</th><th>P/L %</th><th></th></tr>`;
+      for (const [s, p] of rows) { const a = G.assets[s]; if (!a) continue; const v = p.q * a.price, pl = (a.price - p.avg) * p.q, pp = pl / Math.abs(p.avg * p.q); tv += v; tp += pl;
+        h += `<tr class="clk" onclick="selectSym('${s}')"><td><b>${s}</b> <span class="mut">${esc(a.name)}</span></td><td class="l ${p.q > 0 ? 'up' : 'dn'}">${p.q > 0 ? 'LONG' : 'SHORT'}</td><td>${qf(p.q)}</td><td>${px(p.avg)}</td><td>${px(a.price)}</td><td>${money(v)}</td><td class="${cls(pl)}">${money(pl)}</td><td class="${cls(pl)}">${pct(pp)}</td><td><button class="sm" onclick="event.stopPropagation();closePos('${s}')">Close</button></td></tr>`; }
+      h += `<tr><td><b>Total</b></td><td></td><td></td><td></td><td></td><td><b>${money(tv)}</b></td><td class="${cls(tp)}"><b>${money(tp)}</b></td><td></td><td></td></tr></table>`; break; }
+    case 'ord': {
+      h = '<h4 style="margin-top:4px">Open orders</h4>';
+      h += P.orders.length ? `<table><tr><th>Symbol</th><th class="l">Action</th><th class="l">Type</th><th>Trigger price</th><th>Last</th><th>Qty</th><th>Placed</th><th></th></tr>${P.orders.map(o => { const a = G.assets[o.sym]; return `<tr><td><b>${o.sym}</b></td><td class="l">${o.action.toUpperCase()}</td><td class="l">${o.type.toUpperCase()}</td><td>${px(o.price)}</td><td>${a ? px(a.price) : '—'}</td><td>${qf(o.qty)}</td><td>${dshort(o.d)}</td><td><button class="sm" onclick="cancelOrder(${o.id})">Cancel</button></td></tr>`; }).join('')}</table>` : '<div class="mut">No open limit or stop orders.</div>';
+      h += '<h4>Price alerts</h4>';
+      h += P.alerts.length ? `<table><tr><th>Symbol</th><th class="l">When price is</th><th>Alert price</th><th>Last</th><th></th></tr>${P.alerts.map(o => { const a = G.assets[o.sym]; return `<tr><td><b>${o.sym}</b></td><td class="l">${o.dir}</td><td>${px(o.price)}</td><td>${a ? px(a.price) : '—'}</td><td><button class="sm" onclick="cancelAlert(${o.id})">Remove</button></td></tr>`; }).join('')}</table>` : '<div class="mut">No alerts. Set one from the details panel on the right.</div>';
+      break; }
+    case 'hist': h = P.trades.length ? `<table><tr><th>Date</th><th class="l">Action</th><th class="l">Symbol</th><th>Qty</th><th>Price</th><th>Realized P/L</th></tr>${P.trades.slice(0, 120).map(t => `<tr><td>${dstr(t.d)}</td><td class="l">${t.a.toUpperCase()}</td><td class="l"><b>${t.s}</b></td><td>${qf(t.q)}</td><td>${px(t.p)}</td><td class="${t.pnl === null ? '' : cls(t.pnl)}">${t.pnl === null ? '—' : money(t.pnl)}</td></tr>`).join('')}</table>` : '<div class="empty">No trades yet.</div>'; break;
+    case 'news': h = G.news.length ? G.news.slice(0, 100).map(n => `<div class="nl"><span class="nd">${dstr(n.d)}</span><span><i class="news-k" style="background:${n.k === 'good' ? 'var(--g)' : n.k === 'bad' ? 'var(--r)' : 'var(--m)'}"></i>${n.s && G.assets[n.s] ? `<a href="#" onclick="selectSym('${n.s}');return false" style="color:var(--bl)">${n.s}</a> ` : ''}${esc(n.t)}</span></div>`).join('') : '<div class="empty">No news yet. Headlines appear as the days go by.</div>'; break;
+    case 'lb': { const lb = leaderboard(); h = `<table><tr><th>#</th><th class="l">Trader</th><th class="l">Style</th><th>Net worth</th><th>Return</th></tr>${lb.map((r, i) => `<tr class="${r.you ? 'you' : ''} ${r.alive ? '' : 'bust'}"><td>${i + 1}</td><td class="l">${esc(r.name)}${r.coworker ? ' <span class="tag">coworker</span>' : ''}</td><td class="l mut">${esc(r.strat)}</td><td>${r.alive ? money(r.eq) : 'BUST 💥'}</td><td class="${cls(r.ret)}">${r.alive ? pct(r.ret) : '—'}</td></tr>`).join('')}</table><p class="mut" style="font-size:11px">Ranked by return % (deposits, bonuses and bailouts don't count as gains). Rivals start with the same money you did.</p>`; break; }
+    case 'acct': h = acctHTML(); break;
+    case 'goal': h = goalHTML(); break;
+    case 'career': h = careerHTML(); break;
+    case 'stats': h = statsHTML(); break;
+    case 'ach': h = achHTML(); break;
+  }
+  box.innerHTML = h;
+}
+function acctHTML() {
+  const P = G.player, eq = equity(P), { L, S } = expo(P), lev = maxLev(), rate = DIFF[G.diff].interest;
+  const maxB = Math.max(0, eq * (lev - 1) - P.loan), maint = Math.max(0.05, 0.25 / Math.max(1, lev));
+  const curLev = eq > 0 ? (L + S) / eq : 0, margin = (L + S) > 0 ? eq / (L + S) : 1;
+  const lock = G.mode === 'career' && !hasU('loan') ? `🔒 Margin loans unlock at ${RANKS[unlockRank('loan')].t}` : null;
+  return `<div class="acctgrid"><div><h4 style="margin-top:4px">Balances</h4>
+      <div class="kv"><span>Net worth (equity)</span><b>${money(eq)}</b></div><div class="kv"><span>Cash</span><b>${money(P.cash)}</b></div>
+      <div class="kv"><span>Long positions</span><b>${money(L)}</b></div><div class="kv"><span>Short positions</span><b>${money(S)}</b></div>
+      <div class="kv"><span>Margin loan</span><b class="${P.loan > 0 ? 'dn' : ''}">${money(P.loan)}</b></div>${G.ipo && G.ipo.req ? `<div class="kv"><span>Reserved for IPO</span><b>${money(G.ipo.req)}</b></div>` : ''}</div>
+    <div><h4 style="margin-top:4px">Margin</h4>
+      <div class="kv"><span>Max leverage</span><b>${lev}x</b></div><div class="kv"><span>Current leverage</span><b>${curLev.toFixed(2)}x</b></div>
+      <div class="kv"><span>Margin level</span><b class="${margin < maint * 1.5 ? 'dn' : ''}">${(margin * 100).toFixed(1)}%</b></div><div class="kv"><span>Margin call below</span><b>${(maint * 100).toFixed(1)}%</b></div>
+      <div class="kv"><span>Loan interest (APR)</span><b>${(rate * 100).toFixed(1)}%</b></div><div class="kv"><span>Short borrow fee</span><b>2% + more for heavily shorted</b></div></div>
+    <div><h4 style="margin-top:4px">Borrow / repay</h4>
+      ${lock ? `<div class="lockmsg" style="margin:0">${lock}</div>` : lev <= 1 ? '<p class="mut">Leverage is not available.</p>' : `<p class="mut" style="font-size:12px">Borrow up to <b>${money(maxB)}</b> more. Interest is charged daily. If your margin level drops below ${(maint * 100).toFixed(1)}% you get a margin call.</p>
+      <div class="loanrow"><input id="loanAmt" type="number" min="0" step="100" placeholder="Amount"><button class="sm" onclick="doLoan(1)">Borrow</button><button class="sm" onclick="doLoan(-1)">Repay</button></div>
+      <div class="loanrow"><button class="sm" onclick="doLoan(2)">Borrow max</button><button class="sm" onclick="doLoan(-2)">Repay all</button></div>`}
+      <h4>Fees (modern broker)</h4><p class="mut" style="font-size:11px">$0 commission on stocks, ETFs & commodities. 1% fee on crypto. You always buy at the ask and sell at the bid (the spread).</p></div></div>`;
+}
+function doLoan(m) {
+  const P = G.player, eq = equity(P), lev = maxLev(), maxB = Math.max(0, eq * (lev - 1) - P.loan);
+  const el = $('loanAmt'); const v = el ? parseFloat(el.value) || 0 : 0; if (el) el.blur();
+  if (m === 1 || m === 2) { const amt = m === 2 ? maxB : Math.min(v, maxB); if (amt > 0) { borrow(P, amt); ach('leverage'); toast(`🏦 Borrowed ${money(amt)}`); } else toast('Nothing to borrow', 'bad'); }
+  else { const amt = repay(P, m === -2 ? P.loan : v); if (amt > 0) toast(`🏦 Repaid ${money(amt)}`); else toast('Nothing repaid (need cash and a loan)', 'bad'); }
+  UI.dirtyBottom = true; refresh(true);
+}
+function goalHTML() {
+  const st = levelState(), L = st.L, prog = clamp((st.eq - L.cash) / (L.target - L.cash), 0, 1); const al = L.allow || {};
+  const rules = [];
+  if (al.types) rules.push('Assets: ' + al.types.map(t => ({ stock: 'Stocks', etf: 'ETFs', crypto: 'Crypto', commodity: 'Commodities' })[t]).join(', '));
+  if (al.sectors) rules.push('Sectors: ' + al.sectors.map(s => SECTORS[s].name).join(', '));
+  if (al.actions) rules.push('Actions: ' + al.actions.join(', ') + ' only');
+  return `<h3 style="margin-top:4px">Level ${L.id}: ${esc(L.name)} <span class="tag">${DIFF[G.diff].name}</span></h3><p>${esc(L.desc)}</p>
+    <div class="pbar"><i style="width:${prog * 100}%"></i></div>
+    <div class="grid2"><div><div class="kv"><span>Net worth</span><b>${money(st.eq)}</b></div><div class="kv"><span>Target</span><b>${money(L.target)} ${st.cashOk ? '✅' : ''}</b></div>
+    ${st.rivalTxt ? `<div class="kv"><span>${L.rivalTop ? 'Be #1 on the leaderboard' : 'Beat ' + L.rival}</span><b class="${st.rivalOk ? 'up' : 'dn'}">${st.rivalTxt} ${st.rivalOk ? '✅' : ''} (you: ${pct(G.player.idx - 1, 1)})</b></div>` : ''}
+    <div class="kv"><span>Days left</span><b class="${st.daysLeft <= 7 ? 'dn' : ''}">${st.daysLeft} of ${L.days}</b></div></div>
+    <div><div class="kv"><span>Rules</span><b>${rules.length ? rules.join(' · ') : 'Everything unlocked'}</b></div><div class="kv"><span>Chaos level</span><b>${L.chaos}x events</b></div>
+    <div class="kv"><span>Best score</span><b>${GLOBAL.levels[L.id] ? GLOBAL.levels[L.id].score.toLocaleString() + ' · ' + GLOBAL.levels[L.id].days + ' days' : '—'}</b></div>
+    <p class="mut" style="font-size:11px">You win the moment you hit every goal at the end of a day. Score = return + days to spare, times the difficulty bonus.</p></div></div>`;
+}
+function careerHTML() {
+  const c = G.career, eq = equity(G.player), prog = c.target ? clamp((eq - c.rankStart) / (c.target - c.rankStart), 0, 1) : 1;
+  const unl = Object.keys(UNLOCK_NAMES).map(k => `<div class="kv"><span>${UNLOCK_NAMES[k]}</span><b class="${hasU(k) ? 'up' : 'mut'}">${hasU(k) ? '✅ Unlocked' : '🔒 ' + RANKS[unlockRank(k)].t}</b></div>`).join('');
+  const clients = c.clients.length ? c.clients.map(x => `<div class="kv"><span>${esc(x.name)}</span><b class="${x.left ? 'dn' : ''}">${x.left ? 'Left' : money(x.amt, 0)}</b></div>`).join('') : '<p class="mut">No clients yet.</p>';
+  return `<div class="grid2"><div><h3 style="margin-top:4px">${esc(c.firmName)} <span class="tag">${FIRMS[c.firm].type}</span> <span class="tag">${DIFF[G.diff].name}</span></h3>
+      <div class="ladder">${RANKS.map((r, i) => `<span class="${i < c.rank ? 'done' : i === c.rank ? 'cur' : ''}">${r.t}</span>`).join('')}</div>
+      ${c.target ? `<div class="kv"><span>Promotion progress</span><b>${money(eq, 0)} / ${money(c.target, 0)}</b></div><div class="pbar"><i style="width:${prog * 100}%"></i></div>` : '<p class="big">👑 You made it to CEO.</p>'}
+      <div class="kv"><span>${FIRMS[c.firm].boss ? 'Boss' : 'Lead investor'}</span><b>${bossName()} (mood: ${c.favor > 0 ? '😊' : c.favor < 0 ? '😠' : '😐'})</b></div>
+      <h4>Unlocks</h4>${unl}<h4>Clients</h4>${clients}</div>
+    <div class="inbox"><h4 style="margin-top:4px">Inbox</h4>${c.inbox.slice(0, 30).map(m => `<div class="m"><div class="h"><span>From <b>${esc(m.from)}</b></span><span>${dstr(m.d)}</span></div><b>${esc(m.title)}</b><div class="mut">${esc(m.body)}</div>${m.choice ? `<div>➜ You chose: <b>${esc(m.choice)}</b>${m.out ? ' — ' + esc(m.out) : ''}</div>` : ''}</div>`).join('')}</div></div>`;
+}
+function statsHTML() {
+  const S = G.stats, P = G.player, eq = equity(P), closed = S.wins + S.losses;
+  return `<h4 style="margin-top:4px">Stats</h4><div class="grid2"><div>
+    <div class="kv"><span>Days played</span><b>${G.day}</b></div><div class="kv"><span>Net worth</span><b>${money(eq)}</b></div>
+    <div class="kv"><span>Total return</span><b class="${cls(P.idx - 1)}">${pct(P.idx - 1)}</b></div><div class="kv"><span>Peak net worth</span><b>${money(S.peak)}</b></div>
+    <div class="kv"><span>Max drawdown</span><b class="dn">${(S.maxDD * 100).toFixed(1)}%</b></div><div class="kv"><span>Leaderboard rank</span><b>#${leaderboard().findIndex(x => x.you) + 1} of ${G.rivals.length + 1}</b></div>
+    <div class="kv"><span>Market crashes survived</span><b>${S.crashes}</b></div></div><div>
+    <div class="kv"><span>Trades</span><b>${S.trades}</b></div><div class="kv"><span>Win rate (closed trades)</span><b>${closed ? Math.round(S.wins / closed * 100) + '%' : '—'}</b></div>
+    <div class="kv"><span>Best trade</span><b class="up">${S.best ? money(S.best.pnl) + ' (' + S.best.s + ')' : '—'}</b></div><div class="kv"><span>Worst trade</span><b class="dn">${S.worst ? money(S.worst.pnl) + ' (' + S.worst.s + ')' : '—'}</b></div>
+    <div class="kv"><span>Realized P/L</span><b class="${cls(S.realized)}">${money(S.realized)}</b></div><div class="kv"><span>Dividends received</span><b>${money(S.divs)}</b></div>
+    <div class="kv"><span>Interest & borrow fees</span><b>${money(S.interest)}</b></div><div class="kv"><span>Fees & spreads paid</span><b>${money(S.fees)}</b></div>
+    <div class="kv"><span>Limit/stop orders filled</span><b>${S.filled}</b></div></div></div>`;
+}
+function achHTML() {
+  const got = ACH.filter(a => GLOBAL.ach[a[0]]).length;
+  return `<h4 style="margin-top:4px">${got} / ${ACH.length} unlocked</h4><div class="achs">${ACH.map(([id, t, d]) => `<div class="achi ${GLOBAL.ach[id] ? 'got' : ''}"><b>${GLOBAL.ach[id] ? '🏆' : '🔒'} ${t}</b><small>${d}</small></div>`).join('')}</div>`;
+}
+
+// =====================================================================
+//   IPO
+// =====================================================================
+function showIPO() {
+  const I = G.ipo; if (!I) return; const d = I.def;
+  const max = () => Math.max(0, Math.min(G.player.cash, equity(G.player) * 0.25));
+  showModal({ title: '🔔 Upcoming IPO', html: `<p class="big"><b>${esc(d[1])} (${d[0]})</b> · ${SECTORS[d[2]].name}</p><p class="mut">${esc(d[7])}</p>
+    <div class="kv"><span>IPO price</span><b>${money(I.price)}</b></div><div class="kv"><span>First trading day</span><b>${dstr(I.day)} (in 5 days)</b></div>
+    <div class="kv"><span>Analyst buzz</span><b>${I.hot ? '🔥 Very hot — expect a small allocation' : '😐 Lukewarm'}</b></div>
+    <p>Request shares at the IPO price before it trades. Hot IPOs are oversubscribed, so you may only get part of your request (the rest is refunded). IPOs can pop — or flop — on day one.</p>
+    <div class="frm"><div><label>Dollar amount (max ${money(max(), 0)})</label><input id="ipoAmt" type="number" min="0" step="100" placeholder="0"></div></div>`,
+    buttons: [{ t: 'Skip' }, { t: 'Request shares', cls: 'pri', fn: m => { const v = parseFloat(m.querySelector('#ipoAmt').value) || 0; const amt = Math.min(v, max()); if (amt > 0 && G.ipo) { G.player.cash -= amt; G.ipo.req += amt; toast(`🔔 Requested ${money(amt, 0)} of ${d[0]} IPO shares`, 'good'); } } }] });
+}
+
+// =====================================================================
+//   TUTORIAL
+// =====================================================================
+function startTutorial() { UI.tut = 0; $('tut').style.display = 'block'; showTut(); }
+function endTutorial() { UI.tut = null; $('tut').style.display = 'none'; GLOBAL.tutDone = true; saveGlobal(); refresh(true); }
+function showTut() {
+  const s = TUT[UI.tut], hole = $('tutHole'), box = $('tutBox');
+  box.innerHTML = `<div class="mut" style="font-size:11px">Step ${UI.tut + 1} of ${TUT.length}</div><h3>${s.t}</h3><p>${s.b}</p>
+    <div class="tb"><button onclick="endTutorial()">Skip tutorial</button><span>${UI.tut > 0 ? '<button onclick="UI.tut--;showTut()">Back</button> ' : ''}<button class="pri" onclick="${UI.tut === TUT.length - 1 ? 'endTutorial()' : 'UI.tut++;showTut()'}">${UI.tut === TUT.length - 1 ? 'Start trading!' : 'Next'}</button></span></div>`;
+  const W = innerWidth, H = innerHeight;
+  if (!s.el) { hole.style.cssText = `left:${W / 2}px;top:${H / 2}px;width:0;height:0`; box.style.left = (W / 2 - 165) + 'px'; box.style.top = (H / 2 - 90) + 'px'; return; }
+  const r = $(s.el).getBoundingClientRect(), pad = 4;
+  hole.style.cssText = `left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px`;
+  const bw = 330, bh = box.offsetHeight || 170; let x, y;
+  if (r.right + bw + 20 < W) { x = r.right + 14; y = r.top; } else if (r.left - bw - 20 > 0) { x = r.left - bw - 14; y = r.top; }
+  else { x = clamp(r.left, 10, W - bw - 10); y = r.bottom + 14 + bh < H ? r.bottom + 14 : r.top - bh - 14; }
+  box.style.left = clamp(x, 10, W - bw - 10) + 'px'; box.style.top = clamp(y, 10, H - bh - 10) + 'px';
+}
+
+// =====================================================================
+//   CHART (TradingView-style canvas renderer)
+// =====================================================================
+const CH = { tool: 'cursor', tf: '6M', count: 180, offset: 0, ind: { vol: true, sma20: true, sma50: true, ema9: false, bb: false, rsi: false, macd: false }, mouse: null, draft: null, drag: null, geo: null };
+const TF = { '1M': [30, 'D'], '3M': [90, 'D'], '6M': [180, 'D'], '1Y': [365, 'D'], 'ALL': [0, 'W'] };
+const COL = { up: '#26a69a', dn: '#ef5350', grid: '#1e222d', axis: '#787b86', text: '#d1d4dc', cross: '#9598a1' };
+function resetView() { CH.count = TF[CH.tf][0] || 0; CH.offset = 0; }
+function getBars(a) {
+  const raw = a.hist.concat([a.cur]);
+  if (TF[CH.tf][1] === 'D') return raw;
+  const out = []; let cur = null;
+  for (const b of raw) {
+    const wk = Math.floor((b[0] + PRE_DAYS * 2) / 7);
+    if (!cur || cur.wk !== wk) { if (cur) out.push(cur.b); cur = { wk, b: b.slice() }; }
+    else { cur.b[2] = Math.max(cur.b[2], b[2]); cur.b[3] = Math.min(cur.b[3], b[3]); cur.b[4] = b[4]; cur.b[5] += b[5]; }
+  }
+  if (cur) out.push(cur.b); return out;
+}
+function smaArr(c, n) { const o = new Array(c.length).fill(null); let s = 0; for (let i = 0; i < c.length; i++) { s += c[i]; if (i >= n) s -= c[i - n]; if (i >= n - 1) o[i] = s / n; } return o; }
+function emaArr(c, n) { const o = []; const k = 2 / (n + 1); let e = null; for (let i = 0; i < c.length; i++) { e = e === null ? c[i] : c[i] * k + e * (1 - k); o.push(i >= n - 1 ? e : null); } return o; }
+function rsiArr(c, n = 14) {
+  const o = new Array(c.length).fill(null); let g = 0, l = 0;
+  for (let i = 1; i < c.length; i++) {
+    const d = c[i] - c[i - 1], up = Math.max(d, 0), dn = Math.max(-d, 0);
+    if (i <= n) { g += up; l += dn; if (i === n) { g /= n; l /= n; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } }
+    else { g = (g * (n - 1) + up) / n; l = (l * (n - 1) + dn) / n; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+  }
+  return o;
+}
+function macdArr(c) {
+  const e12 = emaArr(c, 12), e26 = emaArr(c, 26);
+  const m = c.map((_, i) => e12[i] !== null && e26[i] !== null ? e12[i] - e26[i] : null);
+  const sg = new Array(c.length).fill(null); const st = m.findIndex(x => x !== null);
+  if (st >= 0) { let e = null; for (let i = st; i < c.length; i++) { e = e === null ? m[i] : m[i] * 0.2 + e * 0.8; if (i >= st + 8) sg[i] = e; } }
+  return { m, sg, h: m.map((x, i) => x !== null && sg[i] !== null ? x - sg[i] : null) };
+}
+function bbArr(c, n = 20, k = 2) {
+  const mid = smaArr(c, n), up = [], lo = [];
+  for (let i = 0; i < c.length; i++) { if (mid[i] === null) { up.push(null); lo.push(null); continue; } let s = 0; for (let j = i - n + 1; j <= i; j++) s += (c[j] - mid[i]) ** 2; const sd = Math.sqrt(s / n); up.push(mid[i] + k * sd); lo.push(mid[i] - k * sd); }
+  return { mid, up, lo };
+}
+function niceStep(range, count) { const raw = range / count; const mag = Math.pow(10, Math.floor(Math.log10(raw))); const r = raw / mag; return (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag; }
+
+function drawChart() {
+  const cv = $('chart'), wrap = $('chartWrap'), dpr = window.devicePixelRatio || 1;
+  const W = wrap.clientWidth, H = wrap.clientHeight; if (!W || !H) return;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.fillStyle = '#131722'; x.fillRect(0, 0, W, H);
+  const a = G && G.assets[UI.sel]; if (!a) return;
+  const bars = getBars(a), n = bars.length, weekly = TF[CH.tf][1] === 'W';
+  const AX = 70, TH = 24, rsiH = CH.ind.rsi ? 90 : 0, macH = CH.ind.macd ? 90 : 0, PH = H - TH - rsiH - macH, PW = W - AX;
+  let cnt = CH.count > 0 ? CH.count : n; cnt = clamp(Math.round(cnt), 10, Math.max(10, Math.min(n + 60, 1000))); CH.count = cnt;
+  CH.offset = clamp(CH.offset, -Math.floor(cnt * 0.6), Math.max(0, n - 5));
+  const end = n - Math.round(CH.offset), start = Math.max(0, end - cnt), bw = PW / cnt;
+  const X = i => PW - (end - i - 0.5) * bw;
+  const C = bars.map(b => b[4]);
+  const s20 = CH.ind.sma20 ? smaArr(C, 20) : null, s50 = CH.ind.sma50 ? smaArr(C, 50) : null, e9 = CH.ind.ema9 ? emaArr(C, 9) : null, bb = CH.ind.bb ? bbArr(C) : null;
+  let hi = -Infinity, lo = Infinity;
+  for (let i = start; i < Math.min(end, n); i++) { hi = Math.max(hi, bars[i][2]); lo = Math.min(lo, bars[i][3]); if (bb && bb.up[i] !== null) { hi = Math.max(hi, bb.up[i]); lo = Math.min(lo, bb.lo[i]); } }
+  if (!isFinite(hi)) { hi = a.price * 1.05; lo = a.price * 0.95; }
+  if (hi - lo < hi * 0.002) { hi *= 1.01; lo *= 0.99; }
+  const pad = (hi - lo) * 0.08; hi += pad; lo -= pad;
+  const volH = CH.ind.vol ? PH * 0.18 : 0;
+  const Y = p => 8 + (hi - p) / (hi - lo) * (PH - 16);
+  CH.geo = { start, end, bw, PW, PH, AX, TH, hi, lo, n, bars, weekly, rsiH, macH, H, W };
+  // grid + price axis
+  x.font = '11px -apple-system,Segoe UI,Roboto,sans-serif'; x.textBaseline = 'middle';
+  const step = niceStep(hi - lo, Math.max(3, Math.floor(PH / 55)));
+  x.strokeStyle = COL.grid; x.lineWidth = 1; x.fillStyle = COL.axis; x.textAlign = 'left';
+  for (let p = Math.ceil(lo / step) * step; p < hi; p += step) { const y = Math.round(Y(p)) + 0.5; x.beginPath(); x.moveTo(0, y); x.lineTo(PW, y); x.stroke(); x.fillText(px(p), PW + 6, y); }
+  // time axis labels + vertical grid
+  const lblEvery = Math.max(1, Math.ceil(84 / bw));
+  x.textAlign = 'center';
+  for (let i = start; i < end + 30; i++) {
+    if (i % lblEvery !== 0) continue; const xx = X(i); if (xx < 20 || xx > PW - 20) continue;
+    const d = i < n ? bars[i][0] : bars[n - 1][0] + (i - n + 1) * (weekly ? 7 : 1);
+    x.strokeStyle = COL.grid; x.beginPath(); x.moveTo(Math.round(xx) + 0.5, 0); x.lineTo(Math.round(xx) + 0.5, H - TH); x.stroke();
+    x.fillStyle = COL.axis; const prev = i - lblEvery >= 0 && i - lblEvery < n ? bars[i - lblEvery][0] : null;
+    x.fillText(prev !== null && dyear(prev) !== dyear(d) ? String(dyear(d)) : dshort(d), xx, H - TH / 2);
+  }
+  // panes separators
+  x.strokeStyle = '#2a2e39';
+  x.beginPath(); x.moveTo(0, H - TH + 0.5); x.lineTo(W, H - TH + 0.5); x.moveTo(PW + 0.5, 0); x.lineTo(PW + 0.5, H - TH); x.stroke();
+  x.save(); x.beginPath(); x.rect(0, 0, PW, PH); x.clip();
+  // volume
+  if (CH.ind.vol) {
+    let mv = 0; for (let i = start; i < Math.min(end, n); i++) mv = Math.max(mv, bars[i][5]);
+    for (let i = start; i < Math.min(end, n); i++) { const b = bars[i], hh = mv ? b[5] / mv * volH : 0; x.fillStyle = b[4] >= b[1] ? '#26a69a55' : '#ef535055'; x.fillRect(X(i) - bw * 0.35, PH - hh, Math.max(1, bw * 0.7), hh); }
+  }
+  // bollinger fill
+  if (bb) {
+    x.fillStyle = '#26c6da12'; x.beginPath(); let st = false;
+    for (let i = start - 1; i < Math.min(end, n); i++) { if (i < 0 || bb.up[i] === null) continue; if (!st) { x.moveTo(X(i), Y(bb.up[i])); st = true; } else x.lineTo(X(i), Y(bb.up[i])); }
+    for (let i = Math.min(end, n) - 1; i >= Math.max(0, start - 1); i--) { if (bb.lo[i] === null) continue; x.lineTo(X(i), Y(bb.lo[i])); }
+    x.fill();
+  }
+  // candles
+  for (let i = start; i < Math.min(end, n); i++) {
+    const b = bars[i], up = b[4] >= b[1], cx = X(i); x.fillStyle = up ? COL.up : COL.dn;
+    x.fillRect(Math.round(cx) - 0.5, Y(b[2]), 1, Math.max(1, Y(b[3]) - Y(b[2])));
+    const bwid = Math.max(1, bw * 0.7), yo = Y(Math.max(b[1], b[4])), yc = Y(Math.min(b[1], b[4]));
+    x.fillRect(cx - bwid / 2, yo, bwid, Math.max(1, yc - yo));
+  }
+  const line = (arr, color, w = 1.4) => { if (!arr) return; x.strokeStyle = color; x.lineWidth = w; x.beginPath(); let st = false; for (let i = Math.max(0, start - 1); i < Math.min(end + 1, n); i++) { if (arr[i] === null) { st = false; continue; } if (!st) { x.moveTo(X(i), Y(arr[i])); st = true; } else x.lineTo(X(i), Y(arr[i])); } x.stroke(); x.lineWidth = 1; };
+  if (bb) { line(bb.up, '#26c6da', 1); line(bb.lo, '#26c6da', 1); line(bb.mid, '#26c6da88', 1); }
+  line(s20, '#f7c948'); line(s50, '#2962ff'); line(e9, '#e040fb');
+  // event markers (E = earnings, D = dividend, S = split)
+  if (!weekly) {
+    x.textAlign = 'center'; x.font = 'bold 9px sans-serif';
+    for (const [d, t] of a.mk) { const i = d - bars[0][0]; if (i < start || i >= end) continue; const xx = X(i), yy = PH - volH - 10; x.fillStyle = t === 'E' ? '#2962ff' : t === 'S' ? '#ff9800' : '#26a69a'; x.beginPath(); x.arc(xx, yy, 6, 0, 7); x.fill(); x.fillStyle = '#fff'; x.fillText(t, xx, yy + 0.5); }
+    x.font = '11px -apple-system,Segoe UI,Roboto,sans-serif';
+  }
+  x.restore();
+  // horizontal price lines (position, orders, alerts, last price)
+  const hline = (p, color, label, dash, lblBg) => {
+    if (p > hi || p < lo) return; const y = Math.round(Y(p)) + 0.5;
+    x.strokeStyle = color; x.setLineDash(dash); x.beginPath(); x.moveTo(0, y); x.lineTo(PW, y); x.stroke(); x.setLineDash([]);
+    if (label) { x.font = '11px sans-serif'; const tw = x.measureText(label).width + 10; x.fillStyle = lblBg || color; x.fillRect(PW - tw - 4, y - 9, tw, 18); x.fillStyle = '#fff'; x.textAlign = 'left'; x.fillText(label, PW - tw + 1, y); }
+  };
+  const P = G.player, pos = P.pos[a.sym];
+  if (pos) hline(pos.avg, '#2962ff', `${pos.q > 0 ? 'LONG' : 'SHORT'} ${qf(pos.q)} @ ${px(pos.avg)}`, [6, 4]);
+  for (const o of P.orders) if (o.sym === a.sym) hline(o.price, '#f7c948', `${o.type.toUpperCase()} ${o.action.toUpperCase()} ${qf(o.qty)}`, [4, 4], '#8a6d1a');
+  for (const al of P.alerts) if (al.sym === a.sym) hline(al.price, '#ff9800', `🔔 ${px(al.price)}`, [2, 3], '#8a5300');
+  if (a.merger) hline(a.merger.offer, '#26c6da', `BUYOUT ${px(a.merger.offer)}`, [8, 4], '#13707c');
+  // drawings
+  const dd = (G.drawings[a.sym] || []).concat(CH.draft ? [CH.draft] : []);
+  x.save(); x.beginPath(); x.rect(0, 0, PW, PH); x.clip();
+  for (const d of dd) {
+    x.strokeStyle = d === CH.draft ? '#90caf9' : '#42a5f5'; x.lineWidth = 1.6;
+    if (d.t === 'h') { const y = Y(d.p); x.beginPath(); x.moveTo(0, y); x.lineTo(PW, y); x.stroke(); x.fillStyle = '#42a5f5'; x.textAlign = 'left'; x.fillText(px(d.p), 6, y - 8); }
+    else { const x1 = X(dayIdx(d.d1)), x2 = X(dayIdx(d.d2)), y1 = Y(d.p1), y2 = Y(d.p2); x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke(); x.fillStyle = '#42a5f5'; x.beginPath(); x.arc(x1, y1, 3, 0, 7); x.arc(x2, y2, 3, 0, 7); x.fill(); }
+  }
+  x.restore(); x.lineWidth = 1;
+  // last price label
+  const lc = a.price >= prevClose(a) ? COL.up : COL.dn;
+  if (a.price <= hi && a.price >= lo && CH.offset <= 0.5) {
+    const y = Math.round(Y(a.price)) + 0.5; x.strokeStyle = lc; x.setLineDash([2, 2]); x.beginPath(); x.moveTo(0, y); x.lineTo(PW, y); x.stroke(); x.setLineDash([]);
+  }
+  { const y = clamp(Y(a.price), 9, PH - 9); x.fillStyle = lc; x.fillRect(PW + 1, y - 9, AX - 1, 18); x.fillStyle = '#fff'; x.textAlign = 'left'; x.font = 'bold 11px sans-serif'; x.fillText(px(a.price), PW + 6, y); x.font = '11px sans-serif'; }
+  // RSI pane
+  if (rsiH) {
+    const top = PH, r = rsiArr(C), Yr = v => top + 6 + (100 - v) / 100 * (rsiH - 12);
+    x.strokeStyle = '#2a2e39'; x.beginPath(); x.moveTo(0, top + 0.5); x.lineTo(W, top + 0.5); x.stroke();
+    x.fillStyle = '#7e57c210'; x.fillRect(0, Yr(70), PW, Yr(30) - Yr(70));
+    x.setLineDash([3, 3]); x.strokeStyle = '#5d6170'; for (const v of [30, 70]) { x.beginPath(); x.moveTo(0, Yr(v)); x.lineTo(PW, Yr(v)); x.stroke(); x.fillStyle = COL.axis; x.textAlign = 'left'; x.fillText(v, PW + 6, Yr(v)); } x.setLineDash([]);
+    x.save(); x.beginPath(); x.rect(0, top, PW, rsiH); x.clip();
+    x.strokeStyle = '#7e57c2'; x.lineWidth = 1.4; x.beginPath(); let st = false; for (let i = Math.max(0, start - 1); i < Math.min(end + 1, n); i++) { if (r[i] === null) continue; if (!st) { x.moveTo(X(i), Yr(r[i])); st = true; } else x.lineTo(X(i), Yr(r[i])); } x.stroke(); x.restore(); x.lineWidth = 1;
+    const lv = r[Math.min(end, n) - 1]; x.fillStyle = '#7e57c2'; x.textAlign = 'left'; x.fillText(`RSI 14  ${lv !== null && lv !== undefined ? lv.toFixed(1) : '—'}`, 8, top + 12);
+  }
+  // MACD pane
+  if (macH) {
+    const top = PH + rsiH, m = macdArr(C); let mx = 1e-9;
+    for (let i = start; i < Math.min(end, n); i++) for (const v of [m.m[i], m.sg[i], m.h[i]]) if (v !== null) mx = Math.max(mx, Math.abs(v));
+    const Ym = v => top + macH / 2 - v / mx * (macH / 2 - 8);
+    x.strokeStyle = '#2a2e39'; x.beginPath(); x.moveTo(0, top + 0.5); x.lineTo(W, top + 0.5); x.stroke();
+    x.save(); x.beginPath(); x.rect(0, top, PW, macH); x.clip();
+    for (let i = start; i < Math.min(end, n); i++) { const v = m.h[i]; if (v === null) continue; x.fillStyle = v >= 0 ? '#26a69a88' : '#ef535088'; const y0 = Ym(0), y1 = Ym(v); x.fillRect(X(i) - bw * 0.35, Math.min(y0, y1), Math.max(1, bw * 0.7), Math.abs(y1 - y0)); }
+    const ml = (arr, c) => { x.strokeStyle = c; x.lineWidth = 1.3; x.beginPath(); let st = false; for (let i = Math.max(0, start - 1); i < Math.min(end + 1, n); i++) { if (arr[i] === null) continue; if (!st) { x.moveTo(X(i), Ym(arr[i])); st = true; } else x.lineTo(X(i), Ym(arr[i])); } x.stroke(); x.lineWidth = 1; };
+    ml(m.m, '#2962ff'); ml(m.sg, '#ff9800'); x.restore();
+    x.fillStyle = '#ff9800'; x.textAlign = 'left'; x.fillText('MACD 12 26 9', 8, top + 12);
+  }
+  // crosshair
+  let li = Math.min(end, n) - 1;
+  if (CH.mouse && CH.mouse.x < PW && CH.mouse.y < H - TH) {
+    const mx = CH.mouse.x, my = CH.mouse.y; const i = Math.round(end - (PW - mx) / bw - 0.5);
+    const cx = X(i); x.strokeStyle = COL.cross; x.setLineDash([4, 4]);
+    x.beginPath(); x.moveTo(cx, 0); x.lineTo(cx, H - TH); x.moveTo(0, my); x.lineTo(PW, my); x.stroke(); x.setLineDash([]);
+    if (my < PH) { const p = hi - (my - 8) / (PH - 16) * (hi - lo); x.fillStyle = '#363a45'; x.fillRect(PW + 1, my - 9, AX - 1, 18); x.fillStyle = '#fff'; x.textAlign = 'left'; x.fillText(px(p), PW + 6, my); }
+    const d = i < n && i >= 0 ? bars[i][0] : (n ? bars[n - 1][0] + (i - n + 1) * (weekly ? 7 : 1) : 0);
+    const lbl = dstr(d); const tw = x.measureText(lbl).width + 12; x.fillStyle = '#363a45'; x.fillRect(cx - tw / 2, H - TH + 2, tw, TH - 4); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(lbl, cx, H - TH / 2);
+    if (i >= 0 && i < n) li = i;
+  }
+  // legend (DOM)
+  const b = bars[li]; if (b) {
+    const pb = li > 0 ? bars[li - 1][4] : b[1], ch = b[4] / pb - 1, cc = b[4] >= b[1] ? 'up' : 'dn';
+    const iv = (arr, i) => arr && arr[i] !== null && arr[i] !== undefined ? px(arr[i]) : '—';
+    let l2 = []; if (s20) l2.push(`<span style="color:#f7c948">SMA20 ${iv(s20, li)}</span>`); if (s50) l2.push(`<span style="color:#2962ff">SMA50 ${iv(s50, li)}</span>`); if (e9) l2.push(`<span style="color:#e040fb">EMA9 ${iv(e9, li)}</span>`); if (bb) l2.push(`<span style="color:#26c6da">BB ${iv(bb.up, li)} / ${iv(bb.lo, li)}</span>`);
+    const html = `<div class="l1"><b>${a.sym}</b><span class="mut">${weekly ? '1W' : '1D'} · ${dstr(b[0])}</span><span class="k">O</span> <span class="${cc}">${px(b[1])}</span><span class="k">H</span> <span class="${cc}">${px(b[2])}</span><span class="k">L</span> <span class="${cc}">${px(b[3])}</span><span class="k">C</span> <span class="${cc}">${px(b[4])}</span> <span class="${cls(ch)}">${pct(ch)}</span>${CH.ind.vol ? `<span class="k">Vol</span> ${volf(b[5])}` : ''}</div>${l2.length ? `<div>${l2.join(' &nbsp; ')}</div>` : ''}${CH.tool !== 'cursor' ? `<div class="yel">${CH.tool === 'trend' ? (CH.draft ? 'Click to place the 2nd point (Esc to cancel)' : 'Click to place the 1st point of the trend line') : CH.tool === 'hline' ? 'Click to place a horizontal line' : 'Click a drawing to erase it'}</div>` : ''}`;
+    if ($('legend').innerHTML !== html) $('legend').innerHTML = html;
+  }
+}
+// day <-> bar index (fractional allowed for drawings)
+function dayIdx(d) { const g = CH.geo; if (!g || !g.n) return 0; return g.weekly ? (d - g.bars[0][0]) / 7 : d - g.bars[0][0]; }
+function idxDay(i) { const g = CH.geo; return g.weekly ? g.bars[0][0] + i * 7 : g.bars[0][0] + i; }
+function mouseData(e) {
+  const r = $('chart').getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, g = CH.geo; if (!g) return null;
+  const fi = g.end - (g.PW - mx) / g.bw - 0.5;
+  return { mx, my, i: fi, d: Math.round(idxDay(Math.round(fi))), p: g.hi - (my - 8) / (g.PH - 16) * (g.hi - g.lo), inPrice: mx < g.PW && my < g.PH };
+}
+function initChartEvents() {
+  const cv = $('chart');
+  cv.addEventListener('mousemove', e => {
+    const m = mouseData(e); if (!m) return; CH.mouse = { x: m.mx, y: m.my };
+    if (CH.drag) { CH.offset = CH.drag.off + (m.mx - CH.drag.x) / CH.geo.bw; }
+    if (CH.draft && CH.draft.t === 'trend') { CH.draft.d2 = m.d; CH.draft.p2 = m.p; }
+    if (G) drawChart();
+  });
+  cv.addEventListener('mouseleave', () => { CH.mouse = null; CH.drag = null; if (G) drawChart(); });
+  cv.addEventListener('mousedown', e => {
+    if (!G) return; const m = mouseData(e); if (!m) return;
+    if (CH.tool === 'cursor') { CH.drag = { x: m.mx, off: CH.offset }; return; }
+    if (!m.inPrice) return;
+    const list = G.drawings[UI.sel] = G.drawings[UI.sel] || [];
+    if (CH.tool === 'hline') list.push({ t: 'h', p: m.p });
+    else if (CH.tool === 'trend') { if (!CH.draft) CH.draft = { t: 'trend', d1: m.d, p1: m.p, d2: m.d, p2: m.p }; else { CH.draft.d2 = m.d; CH.draft.p2 = m.p; list.push(CH.draft); CH.draft = null; } }
+    else if (CH.tool === 'erase') {
+      const g = CH.geo, Y = p => 8 + (g.hi - p) / (g.hi - g.lo) * (g.PH - 16), X = i => g.PW - (g.end - i - 0.5) * g.bw;
+      let best = -1, bd = 9;
+      list.forEach((d, k) => {
+        let dist;
+        if (d.t === 'h') dist = Math.abs(Y(d.p) - m.my);
+        else { const x1 = X(dayIdx(d.d1)), y1 = Y(d.p1), x2 = X(dayIdx(d.d2)), y2 = Y(d.p2); const L2 = (x2 - x1) ** 2 + (y2 - y1) ** 2; let t = L2 ? ((m.mx - x1) * (x2 - x1) + (m.my - y1) * (y2 - y1)) / L2 : 0; t = clamp(t, 0, 1); dist = Math.hypot(m.mx - (x1 + t * (x2 - x1)), m.my - (y1 + t * (y2 - y1))); }
+        if (dist < bd) { bd = dist; best = k; }
+      });
+      if (best >= 0) list.splice(best, 1);
+    }
+    drawChart();
+  });
+  window.addEventListener('mouseup', () => { CH.drag = null; });
+  cv.addEventListener('wheel', e => {
+    if (!G) return; e.preventDefault();
+    const g = CH.geo; if (!g) return; CH.count = clamp(CH.count * (e.deltaY > 0 ? 1.12 : 0.89), 10, Math.min(g.n + 60, 1000)); drawChart();
+  }, { passive: false });
+  cv.addEventListener('dblclick', () => { resetView(); if (G) drawChart(); });
+}
+
+// =====================================================================
+//   MENUS & SETUP SCREENS
+// =====================================================================
+function mainMenu() {
+  if (G && !G.over && UI.ready) save();
+  UI.ready = false; UI.menu = true; UI.mq = []; UI.gen = (UI.gen || 0) + 1; if (UI.modal) closeModal(); UI.tut = null; $('tut').style.display = 'none';
+  $('app').style.visibility = 'hidden'; $('menuScreen').style.display = 'flex'; G = null;
+  const cont = [];
+  const peek = mode => { try { return JSON.parse(localStorage.getItem(SLOT[mode])); } catch (e) { return null; } };
+  for (const mode of ['career', 'sandbox', 'level']) {
+    if (!hasSave(mode)) continue; const s = peek(mode); if (!s) continue;
+    const lbl = mode === 'career' ? `Continue Career — ${RANKS[s.career.rank].t}, day ${s.day}` : mode === 'sandbox' ? `Continue Sandbox — day ${s.day}` : `Continue Level ${s.level.id} — day ${s.day}`;
+    cont.push(`<button class="pri" onclick="continueGame('${mode}')">▶ ${lbl}</button>`);
+  }
+  $('mmInner').innerHTML = `<h1>Trade<b>Theory</b></h1><div class="sub">Trade. Climb. Dominate the market.</div>
+    ${cont.join('')}
+    <button onclick="careerSetup()">💼 Career Mode</button>
+    <button onclick="levelSelect()">🎯 Challenge Levels</button>
+    <button onclick="sandboxSetup()">📈 Sandbox</button>
+    <div class="row"><button onclick="achModal()">🏆 Achievements</button><button onclick="howToPlay()">❓ How to Play</button></div>
+    <div class="row"><button onclick="resetData()" class="sm" style="font-size:12px;font-weight:400;padding:6px">Delete all saves & progress</button></div>
+    <p class="mut" style="font-size:11px;margin-top:10px">All companies, coins and people are fictional. This is a game, not financial advice.</p>`;
+  drawMenuBg();
+}
+function continueGame(mode) { if (loadGame(mode)) enterGame(); else toast('Could not load save', 'bad'); }
+function resetData() {
+  showModal({ title: 'Delete everything?', html: '<p>This deletes all saved games, level scores and achievements. This cannot be undone.</p>', buttons: [{ t: 'Cancel' }, { t: 'Delete', cls: 'rbtn', fn: () => { for (const k of Object.values(SLOT)) localStorage.removeItem(k); localStorage.removeItem('tt_global'); GLOBAL = loadGlobal(); mainMenu(); } }] });
+}
+const diffOpts = () => Object.entries(DIFF).map(([k, d]) => [k, d.name, k === 'easy' ? 'Calmer markets, 5% loans, 2x leverage. ' + d.lose : k === 'normal' ? 'Balanced. 8% loans, 2x leverage. ' + d.lose : k === 'hard' ? 'Wild swings, 12% loans, 4x leverage. ' + d.lose : 'Pure chaos, 18% loans, 10x leverage. ' + d.lose]);
+function overwriteCheck(mode, go) {
+  if (!hasSave(mode)) return go();
+  showModal({ title: 'Start over?', html: `<p>You already have a ${mode} game in progress. Starting a new one will replace it.</p>`, buttons: [{ t: 'Cancel' }, { t: 'Start new game', cls: 'pri', fn: go }] });
+}
+function sandboxSetup() {
+  showModal({ title: '📈 New Sandbox Game', cls: 'wide', html: `<div class="frm">
+    <div><label>Trader name (shown on the leaderboard)</label><input id="pName" maxlength="20" value="${esc(localStorage.getItem('tt_name') || 'You')}"></div>
+    <div><label>Starting cash</label>${optGroup('cash', [['10000', '$10,000', 'Every trade matters'], ['100000', '$100,000', 'Classic paper-trading amount'], ['1000000', '$1,000,000', 'Big money from day one'], ['custom', 'Custom', 'Pick any amount']], '100000', 'c4')}
+      <input id="customCash" type="number" min="1000" max="1000000000" step="1000" placeholder="Enter amount (min $1,000)" style="display:none;margin-top:8px"></div>
+    <div><label>Difficulty</label>${optGroup('diff', diffOpts(), 'normal', 'c4')}</div>
+    <p class="mut">Sandbox: everything is unlocked. Trade freely, beat 10 rival traders, and see how rich you can get. New companies IPO as your account grows.</p></div>`,
+    buttons: [{ t: 'Back' }, { t: 'Start trading ▶', cls: 'pri', keep: true, fn: m => {
+      const name = m.querySelector('#pName').value.trim() || 'You'; let cash = optVal(m, 'cash');
+      cash = cash === 'custom' ? Math.round(parseFloat(m.querySelector('#customCash').value)) : +cash;
+      if (!(cash >= 1000)) { m.querySelector('#customCash').style.borderColor = 'var(--r)'; return; }
+      const diff = optVal(m, 'diff'); closeModal(); localStorage.setItem('tt_name', name);
+      overwriteCheck('sandbox', () => { newGame({ mode: 'sandbox', diff, name, cash }); enterGame(); if (!GLOBAL.tutDone) startTutorial(); });
+    } }] });
+}
+function careerSetup() {
+  const firms = Object.entries(FIRMS).map(([k, f]) => [k, (f.name || 'Your Own Firm') + ' — ' + f.type, f.desc]);
+  showModal({ title: '💼 New Career', cls: 'wide', html: `<div class="frm">
+    <div><label>Your name</label><input id="pName" maxlength="20" value="${esc(localStorage.getItem('tt_name') || 'You')}"></div>
+    <div><label>Where do you want to start your career?</label>${optGroup('firm', firms, 'bank', 'c2')}</div>
+    <div><label>Difficulty</label>${optGroup('diff', diffOpts(), 'normal', 'c4')}</div>
+    <p class="mut">Start as an Intern with a ${money(CAREER_START, 0)} book and climb 12 ranks to CEO. Each promotion unlocks new tools (ETFs, limit orders, commodities, shorting, leverage, crypto). Expect emails from your boss, clients and a rival coworker — and some tempting ethical choices. This is a long game; it auto-saves.</p></div>`,
+    buttons: [{ t: 'Back' }, { t: 'Start career ▶', cls: 'pri', fn: m => {
+      const name = m.querySelector('#pName').value.trim() || 'You', firm = optVal(m, 'firm'), diff = optVal(m, 'diff'); localStorage.setItem('tt_name', name);
+      overwriteCheck('career', () => {
+        newGame({ mode: 'career', diff, name, cash: CAREER_START, firm }); enterGame();
+        const c = G.career; showModal({ title: `Welcome to ${esc(c.firmName)}`, html: `<div class="mail"><div class="mfrom">From: <b>${esc(bossName())}</b></div><p>${esc(c.inbox[0].body)}</p></div><p class="mut">Tip: you can only trade stocks with market orders for now. Check the 💼 Career tab for your unlocks and inbox.</p>`, buttons: [{ t: 'Let\'s go', cls: 'pri', fn: () => { if (!GLOBAL.tutDone) startTutorial(); } }] });
+      });
+    } }] });
+}
+function levelSelect() {
+  if (G && !G.over && UI.ready) save();
+  const cards = LEVELS.map(L => {
+    const lock = L.id > GLOBAL.unlocked, b = GLOBAL.levels[L.id];
+    return `<div class="lvl ${lock ? 'lock' : ''} opt" ${lock ? '' : `data-g="lvl" data-v="${L.id}"`}><span class="ln">LEVEL ${L.id} · ${L.days} days</span><b>${lock ? '🔒 ' : b ? '✅ ' : ''}${esc(L.name)}</b><small>${esc(L.desc)}</small>
+      <div class="best">${b ? `Best: ${b.score.toLocaleString()} pts · ${b.days} days` : ''}</div></div>`;
+  }).join('');
+  showModal({ title: '🎯 Challenge Levels', cls: 'wide', html: `<div class="frm"><div class="lvls">${cards}</div>
+    <div class="grid2"><div><label>Difficulty (harder = higher score)</label>${optGroup('diff', diffOpts().map(([k, t]) => [k, t + ` (x${DIFF[k].scoreM})`, '']), 'normal', 'c4')}</div>
+    <div><label>Trader name</label><input id="pName" maxlength="20" value="${esc(localStorage.getItem('tt_name') || 'You')}"></div></div>
+    <p class="mut">Clear a level to unlock the next. Each level has scripted events that will try to mess you up. ${hasSave('level') ? '<b>Starting a level replaces your level in progress.</b>' : ''}</p></div>`,
+    onShow: m => { const f = m.querySelector('.lvl:not(.lock)'); if (f) { const all = m.querySelectorAll('.lvl:not(.lock)'); all[all.length - 1].classList.add('on'); } },
+    buttons: [{ t: 'Back', fn: () => { if (!G) mainMenu(); } }, { t: 'Start level ▶', cls: 'pri', fn: m => { const id = +optVal(m, 'lvl'), diff = optVal(m, 'diff'), name = m.querySelector('#pName').value.trim() || 'You'; localStorage.setItem('tt_name', name); if (id) startLevel(id, diff, name); } }] });
+}
+function startLevel(id, diff, name) {
+  newGame({ mode: 'level', diff, name, cash: LEVELS.find(l => l.id === id).cash, levelId: id }); enterGame();
+  const L = LEVEL();
+  showModal({ title: `🎯 Level ${L.id}: ${esc(L.name)}`, html: `<p class="big">${esc(L.desc)}</p><div class="kv"><span>Starting cash</span><b>${money(L.cash, 0)}</b></div><div class="kv"><span>Goal</span><b>${money(L.target, 0)}${L.rival ? ' + beat ' + L.rival : ''}${L.rivalTop ? ' + be #1' : ''}</b></div><div class="kv"><span>Time limit</span><b>${L.days} days</b></div><div class="kv"><span>Difficulty</span><b>${DIFF[diff].name}</b></div>`,
+    buttons: [{ t: 'Start ▶', cls: 'pri', fn: () => { if (!GLOBAL.tutDone) startTutorial(); } }] });
+}
+function openGameMenu() {
+  if (!G || UI.modal) return;
+  const extra = G.mode === 'sandbox' ? [{ t: 'New sandbox game', fn: sandboxSetup }] : G.mode === 'level' ? [{ t: 'Restart level', fn: () => startLevel(G.level.id, G.diff, G.name) }, { t: 'Level select', fn: levelSelect }] : [];
+  showModal({ title: '☰ Menu', html: `<p class="mut">${G.mode === 'career' ? 'Career' : G.mode === 'level' ? 'Challenge level' : 'Sandbox'} · ${DIFF[G.diff].name} · Day ${G.day}. Your game auto-saves every 5 days and when you leave.</p>`,
+    buttons: [{ t: '▶ Resume', cls: 'pri' }, { t: '💾 Save', fn: () => { save(); toast('💾 Game saved', 'good'); } }, ...extra, { t: '❓ How to play', fn: howToPlay }, { t: '🧭 Replay tutorial', fn: startTutorial }, { t: '🏆 Achievements', fn: achModal }, { t: '🏠 Save & main menu', fn: mainMenu }] });
+}
+function achModal() { showModal({ title: '🏆 Achievements', cls: 'wide', html: achHTML(), buttons: [{ t: 'Close', cls: 'pri' }] }); }
+function howToPlay() {
+  showModal({ title: '❓ How to Play', cls: 'wide', html: `<div class="grid2"><div>
+    <h4>The basics</h4><p><b>Buy</b> an asset when you think it will go up, <b>Sell</b> to take your profit (or loss). <b>Short</b> lets you bet a stock will fall — you profit when it drops, and <b>Cover</b> closes the short. Shorts can lose more than you put in, so be careful.</p>
+    <h4>Order types</h4><p><b>Market</b> trades instantly. <b>Limit</b> waits for a better price. <b>Stop</b> triggers when the price moves against you (stop-loss) or breaks out.</p>
+    <h4>Costs</h4><p>$0 commissions on stocks, ETFs and commodities, 1% on crypto. You always pay the <b>spread</b> (buy at the ask, sell at the bid). Loans and shorts charge daily interest.</p>
+    <h4>Margin & leverage</h4><p>Borrow money in the Account tab to trade bigger. If your account drops too low, you get a <b>margin call</b> and positions are force-sold. Going broke has consequences that depend on difficulty.</p></div><div>
+    <h4>What moves prices</h4><p>Random daily moves, company news, <b>earnings</b> every 90 days, sector news, world events (rates, oil, droughts), <b>crashes</b> and <b>booms</b>, <b>bubbles</b> that pop, <b>short squeezes</b>, <b>buyouts</b>, <b>stock splits</b>, rare <b>bankruptcies</b>, and big trades by rival traders.</p>
+    <h4>Asset types</h4><p><b>Stocks</b> (some pay dividends), <b>ETFs</b> (whole market or one sector), <b>Commodities</b> (gold rises in crashes, oil and grain react to world news), <b>Crypto</b> (wild; meme coins can 50x or rug-pull to zero).</p>
+    <h4>Modes</h4><p><b>Career</b>: climb 12 ranks from Intern to CEO. <b>Challenge Levels</b>: hit a goal before time runs out. <b>Sandbox</b>: free play. In every mode, 10 rival AI traders compete with you on the leaderboard.</p>
+    <h4>Controls</h4><p>Space = pause · 1–4 = speed · scroll = zoom chart · drag = pan · double-click = reset chart · Enter in the ticket = place order.</p></div></div>`, buttons: [{ t: 'Got it', cls: 'pri' }] });
+}
+function drawMenuBg() {
+  const cv = $('menuBg'), W = innerWidth, H = innerHeight; cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  let p = H * 0.6; const bw = 14;
+  for (let i = 0; i * bw < W; i++) {
+    const o = p, c = clamp(o + gauss() * 18 - 1.2, H * 0.2, H * 0.85), hi = Math.min(o, c) - Math.random() * 14, lo = Math.max(o, c) + Math.random() * 14;
+    x.fillStyle = c <= o ? '#26a69a' : '#ef5350'; x.fillRect(i * bw + bw / 2 - 0.5, hi, 1, lo - hi); x.fillRect(i * bw + 2, Math.min(o, c), bw - 4, Math.max(1, Math.abs(c - o))); p = c;
+  }
+}
+
+// =====================================================================
+//   BOOT
+// =====================================================================
+buildStatic();
+mainMenu();
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>
