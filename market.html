@@ -10,6 +10,8 @@
   <style>
     .hub-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
     .hub-grid .thumb { aspect-ratio: 16 / 8; font-size: 4.5rem; }
+    .thumb img.hub-icon { height: 132px; width: auto; object-fit: contain; filter: drop-shadow(0 0 10px #39ff7a66); }
+    .card.soon .thumb.icon-thumb { filter: brightness(0.8); }
   </style>
 </head>
 <body>
@@ -61,6 +63,7 @@
         title: "Calculator Games",
         link: "",
         emoji: "🧮",
+        image: "assets/calculator.svg",
         color: "#39ff7a",
         description: "Calculator games coming soon.",
         soon: true
@@ -83,7 +86,7 @@
       if (!s.soon) card.href = s.link;
       card.innerHTML = `
         <span class="lot">${s.soon ? "LOCKED" : "SECTION " + String(i + 1).padStart(2, "0")}</span>
-        <div class="thumb" style="background:radial-gradient(circle at 50% 40%, ${s.color}55, #000 75%)">${s.emoji}</div>
+        <div class="thumb${s.image ? " icon-thumb" : ""}" style="background:radial-gradient(circle at 50% 40%, ${s.color}55, #000 75%)">${s.image ? `<img src="${s.image}" alt="" class="hub-icon">` : s.emoji}</div>
         <div class="card-body">
           <h3>${s.title}</h3>
           <p>${s.description}</p>
