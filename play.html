@@ -17,10 +17,10 @@
   </div>
   <div id="stage"></div>
 
-  <script src="assets/catalog.js?v=1"></script>
+  <script src="assets/catalog.js?v=2"></script>
   <script>
     // Plays one game from assets/catalog.js: play.html?g=<id>
-    const SOURCES = { gm: "via GameMonetize", gd: "via GameDistribution", os: "open source" };
+    const SOURCES = { gm: "via GameMonetize", os: "open source" };
     const id = new URLSearchParams(location.search).get("g");
     const game = (window.CATALOG || []).find(g => g.id === id);
     const stage = document.getElementById("stage");
