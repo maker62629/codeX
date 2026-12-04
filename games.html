@@ -44,18 +44,9 @@
     </div>
     <form id="reqForm">
       <label><div>Game idea <span>*</span></div>
-        <input id="reqGame" name="game" required maxlength="80" placeholder="> e.g. zombie survival, racing, puzzle...">
+        <input id="reqGame" name="game" required maxlength="300" placeholder="> e.g. a zombie survival game with upgrades">
       </label>
-      <label>Genre
-        <select name="genre">
-          <option>Any</option><option>Racing</option><option>Shooter</option><option>Idle</option>
-          <option>Clicker</option><option>Sandbox</option><option>Puzzle</option><option>Sports</option><option>Other</option>
-        </select>
-      </label>
-      <label>Details
-        <textarea name="details" rows="4" maxlength="1000" placeholder="> what should it be like?"></textarea>
-      </label>
-      <label><div>Nickname <em>(optional)</em></div>
+      <label><div>Name <em>(optional)</em></div>
         <input name="nickname" maxlength="30" placeholder="> leave blank to stay anonymous">
       </label>
       <input type="checkbox" name="botcheck" class="req-hp" tabindex="-1" autocomplete="off">
@@ -214,12 +205,10 @@
     //  Fill in GOOGLE_FORM from your form's "pre-filled link".
     // =====================================================
     const GOOGLE_FORM = {
-      id: "",                 // the long code between /d/e/ and /viewform
+      id: "1FAIpQLScOAkQyk6gKinqW1nba5UncGLbVU8DkwGEhxZQPpQi9SGLf-A",
       fields: {
-        game: "",             // entry.123456789
-        genre: "",
-        details: "",
-        nickname: ""
+        game: "entry.627505794",       // Game idea
+        nickname: "entry.1935473556"   // Name (optional)
       }
     };
 
