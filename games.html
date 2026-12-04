@@ -6,7 +6,7 @@
   <title>Games | codeX</title>
   <meta name="theme-color" content="#000000">
   <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="stylesheet" href="assets/style.css?v=3">
+  <link rel="stylesheet" href="assets/style.css?v=4">
 </head>
 <body>
   <canvas id="rain"></canvas>
@@ -33,6 +33,36 @@
       <div class="grid" id="grid"></div>
     </section>
   </main>
+
+  <dialog class="req-dlg" id="reqDlg" aria-labelledby="reqTitle">
+    <div class="req-head">
+      <div>
+        <div class="section-label">// new request</div>
+        <h2 id="reqTitle">Request a Game</h2>
+      </div>
+      <button type="button" class="req-x" id="reqClose" aria-label="Close">&times;</button>
+    </div>
+    <form id="reqForm">
+      <label><div>Game idea <span>*</span></div>
+        <input id="reqGame" name="game" required maxlength="80" placeholder="> e.g. zombie survival, racing, puzzle...">
+      </label>
+      <label>Genre
+        <select name="genre">
+          <option>Any</option><option>Racing</option><option>Shooter</option><option>Idle</option>
+          <option>Clicker</option><option>Sandbox</option><option>Puzzle</option><option>Sports</option><option>Other</option>
+        </select>
+      </label>
+      <label>Details
+        <textarea name="details" rows="4" maxlength="1000" placeholder="> what should it be like?"></textarea>
+      </label>
+      <label><div>Nickname <em>(optional)</em></div>
+        <input name="nickname" maxlength="30" placeholder="> leave blank to stay anonymous">
+      </label>
+      <input type="checkbox" name="botcheck" class="req-hp" tabindex="-1" autocomplete="off">
+      <button type="submit" class="btn req-send">Send request</button>
+    </form>
+    <p class="req-msg" id="reqMsg" aria-live="polite"></p>
+  </dialog>
 
   <footer>
     <span class="x">codeX</span> // &copy; <span id="year"></span>
@@ -136,6 +166,7 @@
       if (list.length === 0) {
         grid.innerHTML = '<p class="empty">&gt; nothing in stock matching that. try again.</p>';
         grid.appendChild(comingSoonCard());
+      grid.appendChild(requestCard());
         return;
       }
       list.forEach(g => {
@@ -158,6 +189,7 @@
         grid.appendChild(card);
       });
       grid.appendChild(comingSoonCard());
+      grid.appendChild(requestCard());
     }
 
     // Always-on "Coming soon" card at the end of the stash
@@ -175,6 +207,77 @@
         </div>`;
       return card;
     }
+
+    // =====================================================
+    //  GAME REQUESTS
+    //  Paste your form service key below to turn requests on.
+    //  Visitors never see where the request goes.
+    // =====================================================
+    const REQUEST_KEY = "";   // Web3Forms access key goes here
+
+    function requestCard() {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "card request-card";
+      card.innerHTML = `
+        <span class="lot">OPEN</span>
+        <div class="thumb" style="background:radial-gradient(circle at 50% 40%, #39ff7a44, #000 75%)">📡</div>
+        <div class="card-body">
+          <span class="tag">Requests</span>
+          <h3>Request a Game</h3>
+          <p>Got a game you want to see in the stash? Drop the idea here.</p>
+          <span class="grab">Send request →</span>
+        </div>`;
+      card.addEventListener("click", openRequest);
+      return card;
+    }
+
+    const reqDlg = document.getElementById("reqDlg");
+    const reqForm = document.getElementById("reqForm");
+    const reqMsg = document.getElementById("reqMsg");
+    function openRequest() {
+      reqForm.hidden = false; reqMsg.textContent = ""; reqMsg.className = "req-msg";
+      reqDlg.showModal();
+      document.getElementById("reqGame").focus();
+    }
+    document.getElementById("reqClose").addEventListener("click", () => reqDlg.close());
+    reqDlg.addEventListener("click", e => { if (e.target === reqDlg) reqDlg.close(); });
+
+    reqForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(reqForm));
+      if (data.botcheck) return;                 // spam bots fill hidden fields
+      const btn = reqForm.querySelector("button[type=submit]");
+      if (!REQUEST_KEY) {
+        reqMsg.textContent = "> requests aren't open yet. check back soon.";
+        reqMsg.className = "req-msg bad";
+        return;
+      }
+      btn.disabled = true; btn.textContent = "Sending...";
+      try {
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            access_key: REQUEST_KEY,
+            subject: "codeX game request: " + data.game,
+            from_name: "codeX requests",
+            game: data.game, genre: data.genre, details: data.details,
+            nickname: data.nickname || "(none)"
+          })
+        });
+        const out = await res.json();
+        if (!out.success) throw new Error(out.message || "failed");
+        reqForm.reset(); reqForm.hidden = true;
+        reqMsg.textContent = "> request received. it's in the queue.";
+        reqMsg.className = "req-msg good";
+      } catch (err) {
+        reqMsg.textContent = "> transmission failed. try again in a bit.";
+        reqMsg.className = "req-msg bad";
+      } finally {
+        btn.disabled = false; btn.textContent = "Send request";
+      }
+    });
 
     searchEl.addEventListener("input", render);
     document.getElementById("year").textContent = new Date().getFullYear();

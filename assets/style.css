@@ -167,3 +167,33 @@ body.landing .hero { padding: 40px 20px; }
 .btn-enter { display: inline-block; margin: 0; padding: 14px 40px; font-size: 1.05rem; letter-spacing: 3px; background: rgba(0, 0, 0, 0.85); }
 .btn-enter::after { content: " >"; color: var(--magenta); transition: color 0.15s; }
 .btn-enter:hover::after { color: #000; }
+
+/* Request a game card + form */
+.request-card { font: inherit; color: inherit; text-align: left; cursor: pointer; padding: 0; border-style: dashed; border-color: rgba(57,255,122,0.45); }
+.request-card:hover { border-color: var(--green); box-shadow: 0 0 22px rgba(57,255,122,0.35); }
+.request-card .grab { color: var(--green); }
+.req-dlg {
+  margin: auto; width: min(92vw, 520px); padding: 0; border: 1px solid var(--line); border-left: 3px solid var(--green);
+  border-radius: var(--radius); background: var(--panel); color: var(--text);
+  box-shadow: 0 0 40px rgba(43,196,255,0.25);
+}
+.req-dlg::backdrop { background: rgba(0,0,0,0.75); }
+.req-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 22px 24px 6px; }
+.req-head h2 { font-size: 1.5rem; margin-top: 4px; }
+.req-x { background: none; border: 0; color: var(--muted); font-size: 1.8rem; line-height: 1; cursor: pointer; }
+.req-x:hover { color: var(--cyan); }
+#reqForm { display: flex; flex-direction: column; gap: 14px; padding: 12px 24px 6px; }
+#reqForm label { display: flex; flex-direction: column; gap: 6px; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+#reqForm label span { color: var(--magenta); }
+#reqForm label em { text-transform: none; font-style: normal; opacity: 0.7; }
+#reqForm input, #reqForm select, #reqForm textarea {
+  background: #000; border: 1px solid var(--line); color: var(--text); border-radius: var(--radius);
+  padding: 10px 12px; font: 0.95rem var(--mono); text-transform: none; letter-spacing: 0; resize: vertical;
+}
+#reqForm input:focus, #reqForm select:focus, #reqForm textarea:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan-glow); }
+.req-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.req-send { align-self: flex-start; background: rgba(0,0,0,0.85); cursor: pointer; font-size: 0.95rem; }
+.req-send:disabled { opacity: 0.6; cursor: wait; }
+.req-msg { font-family: var(--mono); font-size: 0.9rem; padding: 6px 24px 22px; min-height: 1em; }
+.req-msg.good { color: var(--green); }
+.req-msg.bad { color: var(--magenta); }
