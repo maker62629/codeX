@@ -1,0 +1,72 @@
+ClrHome
+Disp "MINES","","ARROWS: MOVE","ENTER: DIG","2ND: FLAG","CLEAR: QUIT","8 MINES ARE HIDDEN","PRESS ENTER"
+Pause
+{8,8}->dim([A])
+Fill(0,[A])
+{8,8}->dim([B])
+Fill(0,[B])
+For(I,1,8)
+Repeat not([A](R,C))
+randInt(1,8)->R
+randInt(1,8)->C
+End
+1->[A](R,C)
+End
+ClrHome
+For(R,1,8)
+For(C,1,8)
+Output(R+1,3C-1,".")
+End
+End
+Output(1,1,"MINES")
+1->R
+1->C
+0->G
+0->N
+0->K
+Repeat G or N=56 or K=45
+Output(R+1,3C-2,"[")
+Output(R+1,3C,"]")
+0->K
+Repeat K
+getKey->K
+End
+Output(R+1,3C-2," ")
+Output(R+1,3C," ")
+R-(K=25 and R>1)+(K=34 and R<8)->R
+C-(K=24 and C>1)+(K=26 and C<8)->C
+If K=21 and [B](R,C)!=1
+Then
+2-[B](R,C)->[B](R,C)
+Output(R+1,3C-1,sub(".?F",[B](R,C)+1,1))
+End
+If K=105 and not([B](R,C))
+Then
+If [A](R,C)
+Then
+1->G
+Else
+1->[B](R,C)
+N+1->N
+0->M
+For(I,max(1,R-1),min(8,R+1))
+For(J,max(1,C-1),min(8,C+1))
+M+[A](I,J)->M
+End
+End
+Output(R+1,3C-1,M)
+End
+End
+End
+For(R,1,8)
+For(C,1,8)
+If [A](R,C)
+Output(R+1,3C-1,"*")
+End
+End
+If G
+Output(10,1,"BOOM! GAME OVER")
+If N=56
+Output(10,1,"YOU CLEARED IT!")
+Pause
+ClrHome

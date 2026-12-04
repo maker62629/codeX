@@ -1,0 +1,82 @@
+ClrHome
+Disp "2048","","ARROWS: SLIDE","SAME NUMBERS MERGE","MAKE 2048 TO WIN","CLEAR: QUIT","","PRESS ENTER"
+Pause
+{1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,4,3,2,1,8,7,6,5,12,11,10,9,16,15,14,13,1,5,9,13,2,6,10,14,3,7,11,15,4,8,12,16,13,9,5,1,14,10,6,2,15,11,7,3,16,12,8,4}->L4
+16->dim(L5)
+Fill(0,L5)
+4->dim(L3)
+0->S
+0->K
+randInt(1,16)->I
+2->L5(I)
+Repeat L5(I)=0
+randInt(1,16)->I
+End
+2->L5(I)
+ClrHome
+Repeat K=45 or max(L5)=2048
+For(I,1,16)
+Output(2int((I-1)/4)+2,6(I-1-4int((I-1)/4))+1,"     ")
+If L5(I)
+Then
+Output(2int((I-1)/4)+2,6(I-1-4int((I-1)/4))+1,L5(I))
+Else
+Output(2int((I-1)/4)+2,6(I-1-4int((I-1)/4))+1,".")
+End
+End
+Output(10,1,"SCORE:")
+Output(10,8,S)
+0->K
+Repeat K=24 or K=25 or K=26 or K=34 or K=45
+getKey->K
+End
+(K=24)+2(K=26)+3(K=25)+4(K=34)->D
+0->M
+If D
+Then
+For(J,1,4)
+For(H,1,4)
+L5(L4(16(D-1)+4(J-1)+H))->L3(H)
+End
+0->N
+For(H,1,4)
+If L3(H)
+Then
+N+1->N
+L3(H)->L3(N)
+End
+End
+For(H,N+1,4)
+0->L3(H)
+End
+For(H,1,3)
+If L3(H) and L3(H)=L3(H+1)
+Then
+2L3(H)->L3(H)
+S+L3(H)->S
+For(G,H+1,3)
+L3(G+1)->L3(G)
+End
+0->L3(4)
+End
+End
+For(H,1,4)
+16(D-1)+4(J-1)+H->G
+If L5(L4(G))!=L3(H)
+1->M
+L3(H)->L5(L4(G))
+End
+End
+End
+If M
+Then
+Repeat L5(I)=0
+randInt(1,16)->I
+End
+2+2(randInt(1,10)=1)->L5(I)
+End
+End
+ClrHome
+If max(L5)=2048
+Disp "YOU MADE 2048!"
+Disp "SCORE:",S

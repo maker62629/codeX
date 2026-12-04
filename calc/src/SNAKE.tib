@@ -1,0 +1,90 @@
+ClrHome
+Disp "SNAKE","","ARROWS: MOVE","CLEAR: QUIT","EAT THE * TO GROW","","PRESS ENTER"
+Pause
+ClrHome
+{10,26}->dim([A])
+Fill(0,[A])
+260->dim(L1)
+260->dim(L2)
+3->H
+1->T
+For(I,1,3)
+6->L1(I)
+I+2->L2(I)
+1->[A](6,I+2)
+Output(6,I+2,"O")
+End
+0->D
+1->E
+0->S
+0->G
+0->K
+1->R
+1->C
+1->[A](1,1)
+Repeat not([A](R,C))
+randInt(2,10)->R
+randInt(1,26)->C
+End
+Output(R,C,"*")
+Output(1,1,"SCORE:")
+Output(1,8,S)
+Repeat G or K=45
+getKey->K
+If K=24 and E=0
+Then
+0->D
+~1->E
+End
+If K=26 and E=0
+Then
+0->D
+1->E
+End
+If K=25 and D=0
+Then
+~1->D
+0->E
+End
+If K=34 and D=0
+Then
+1->D
+0->E
+End
+L1(H)+D->Y
+L2(H)+E->X
+If Y<2 or Y>10 or X<1 or X>26
+Then
+1->G
+Else
+If R=Y and C=X
+Then
+S+1->S
+Output(1,8,S)
+Else
+0->[A](L1(T),L2(T))
+Output(L1(T),L2(T)," ")
+T+1-260(T=260)->T
+End
+If [A](Y,X)
+Then
+1->G
+Else
+H+1-260(H=260)->H
+Y->L1(H)
+X->L2(H)
+1->[A](Y,X)
+Output(Y,X,"O")
+If R=Y and C=X
+Then
+Repeat not([A](R,C))
+randInt(2,10)->R
+randInt(1,26)->C
+End
+Output(R,C,"*")
+End
+End
+End
+End
+ClrHome
+Disp "GAME OVER","","SCORE:",S

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Get a Calculator Game | codeX</title>
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="assets/style.css?v=6">
+  <style>
+    .calc-main { max-width: 760px; padding-top: 30px; padding-bottom: 60px; }
+    .back { font-family: var(--mono); font-size: 0.9rem; color: var(--muted); display: inline-block; margin-bottom: 14px; }
+    .back:hover { color: var(--cyan); }
+    .game { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; }
+    .game .ico { font-size: 2.8rem; width: 76px; height: 76px; flex: none; display: grid; place-items: center; border-radius: var(--radius);
+      background: radial-gradient(circle at 50% 40%, #2bc4ff44, #000 75%); border: 1px solid var(--line); }
+    .game h2 { font-size: 1.7rem; line-height: 1.2; }
+    .game p { color: var(--muted); font-size: 0.92rem; }
+    .badge { font-family: var(--mono); font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; border: 1px solid; margin-right: 6px; }
+    .badge.both { color: #ffd54a; border-color: #ffd54a; }
+    .badge.ce { color: var(--cyan); border-color: var(--cyan); }
+    .badge.evo { color: var(--green); border-color: var(--green); }
+    .badge.jb { color: var(--magenta); border-color: var(--magenta); }
+    .about { margin-bottom: 18px; }
+    .about p { margin-bottom: 4px; }
+    .about .ctl { color: var(--muted); font-size: 0.9rem; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab { font-family: var(--mono); background: var(--panel); color: var(--muted); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 9px 16px; cursor: pointer; font-size: 0.95rem; }
+    .tab.on { color: var(--green); border-color: var(--green); box-shadow: 0 0 12px #39ff7a44; }
+    .tab:disabled { opacity: 0.4; cursor: not-allowed; }
+    .panel { background: rgba(7, 11, 18, 0.92); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+    .panel[hidden] { display: none; }
+    .panel h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    ol.steps { margin: 0 0 16px 20px; line-height: 1.8; }
+    ol.steps b { color: var(--cyan); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .sbtn { font-family: var(--mono); font-size: 1rem; border-radius: var(--radius); padding: 12px 18px; cursor: pointer;
+      border: 1px solid var(--green); background: #39ff7a; color: #000; font-weight: 700; }
+    .sbtn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .sbtn.ghost { background: transparent; color: var(--cyan); border-color: var(--cyan); font-weight: 400; font-size: 0.9rem; }
+    .bar { height: 6px; background: var(--panel-2); border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--green); transition: width .15s; }
+    .log { font-family: var(--mono); font-size: 0.85rem; background: #000; border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 10px 12px; min-height: 60px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .log .ok { color: var(--green); } .log .err { color: #ff6b6b; }
+    .note { margin-top: 14px; font-size: 0.88rem; color: var(--muted); }
+    .note b { color: var(--text); }
+    .warn { border: 1px solid #ffb02e66; background: #ffb02e14; color: #ffd28a; border-radius: var(--radius);
+      padding: 10px 12px; margin-bottom: 14px; font-size: 0.9rem; }
+    .warn[hidden] { display: none; }
+    .jb-box { border: 1px solid #ff3ccf66; background: #ff3ccf10; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; font-size: 0.92rem; }
+    .jb-box b { color: var(--magenta); }
+    .jb-box ol { margin: 6px 0 8px 20px; line-height: 1.7; }
+    .dl { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    a.link { color: var(--cyan); text-decoration: underline; }
+    .missing { text-align: center; padding: 60px 0; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <canvas id="rain"></canvas>
+
+  <header>
+    <nav class="wrap">
+      <a href="index.html" class="logo"><img src="assets/logo.png" alt=""><b>code<span>X</span></b></a>
+      <div class="nav-links">
+        <a href="calc-games.html">calc stash</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap calc-main" id="main">
+    <a class="back" href="calc-games.html">← back to calculator games</a>
+    <div class="game">
+      <div class="ico" id="ico"></div>
+      <div>
+        <h2 id="title"></h2>
+        <div id="badges"></div>
+      </div>
+    </div>
+    <div class="about">
+      <p id="desc"></p>
+      <p class="ctl" id="controls"></p>
+      <p class="ctl" id="by"></p>
+    </div>
+
+    <div class="section-label">// which calculator do you have?</div>
+    <div class="tabs" role="tablist">
+      <button class="tab" data-tab="ce" role="tab">TI-84 Plus CE</button>
+      <button class="tab" data-tab="evo" role="tab">TI-84 Evo</button>
+    </div>
+
+    <!-- TI-84 Plus CE -->
+    <section class="panel" id="tab-ce" hidden>
+      <div class="warn" id="ce-nosupport" hidden>This browser can't talk to USB devices. Open this page in <b>Chrome</b> or <b>Edge</b> on a computer, or use the downloads below with TI Connect CE.</div>
+      <div class="jb-box" id="ce-jb" hidden>
+        <b>This game needs the arTIfiCE jailbreak</b> if your calculator's OS is 5.5 or newer (press <b>2nd</b> then <b>+</b>, then <b>About</b> to check). It's a one-time setup:
+        <ol>
+          <li>Download <b>arTIfiCE.8xv</b> from <a class="link" href="https://yvantt.github.io/arTIfiCE/" target="_blank" rel="noopener">the arTIfiCE site</a>.</li>
+          <li>Press <b>Send arTIfiCE</b> below and pick the file you downloaded.</li>
+        </ol>
+        <button class="sbtn ghost" id="ce-jb-send">Send arTIfiCE</button>
+        <input type="file" id="ce-jb-file" accept=".8xv,.8xp,.8xg" hidden>
+      </div>
+      <h3>Send it</h3>
+      <ol class="steps" id="ce-steps"></ol>
+      <div class="actions">
+        <button class="sbtn" id="ce-send">Send to calculator</button>
+      </div>
+      <div class="bar"><i id="ce-bar"></i></div>
+      <div class="log" id="ce-log">Waiting.</div>
+      <p class="note"><b>Didn't work?</b> Download the file<span id="ce-plural"></span> below and send <span id="ce-them">it</span> with TI's free <a class="link" href="https://education.ti.com/en/products/computer-software/ti-connect-ce-sw" target="_blank" rel="noopener">TI Connect CE</a> app. On Windows, the pop-up sometimes can't see the calculator because TI's own driver is holding it, so the download is the easy fix there.</p>
+      <div class="dl" id="ce-dl"></div>
+    </section>
+
+    <!-- TI-84 Evo -->
+    <section class="panel" id="tab-evo" hidden>
+      <div class="warn" id="evo-nosupport" hidden>This browser can't send to a calculator. Open this page in <b>Chrome</b> or <b>Edge</b> on a computer, or use the download below with TI Connect Evo.</div>
+      <h3>Send it</h3>
+      <ol class="steps">
+        <li>Plug the TI-84 Evo into this computer and turn it on.</li>
+        <li>Close TI Connect Evo or any other tab that is using the calculator.</li>
+        <li>Press <b>Send to calculator</b>. The first time, pick your TI-84 Evo in the pop-up and press <b>Connect</b>.</li>
+        <li>On the calculator: press <b>prgm</b>, open the <b>Python</b> programs, and run <b id="evo-name"></b>.</li>
+      </ol>
+      <div class="actions">
+        <button class="sbtn" id="evo-send">Send to calculator</button>
+      </div>
+      <div class="bar"><i id="evo-bar"></i></div>
+      <div class="log" id="evo-log">Waiting.</div>
+      <p class="note"><b>Didn't work?</b> Download the .py file and send it with TI's web tool, <a class="link" href="https://connectevo.ti.com" target="_blank" rel="noopener">TI Connect Evo</a>.</p>
+      <div class="dl" id="evo-dl"></div>
+    </section>
+
+    <section class="panel" id="tab-none" hidden>
+      <p id="none-msg"></p>
+    </section>
+  </main>
+
+  <footer>
+    <span class="x">codeX</span> // &copy; <span id="year"></span>
+    <button type="button" class="copy-link" id="copyLink">copy link</button>
+  </footer>
+
+  <script src="assets/calc-catalog.js?v=1"></script>
+  <script src="assets/vendor/ticalc-usb.js?v=1"></script>
+  <script src="assets/evo-link.js?v=2"></script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    const $ = id => document.getElementById(id);
+    const id = new URLSearchParams(location.search).get("g");
+    const game = (window.CALC_GAMES || []).find(g => g.id === id);
+
+    if (!game) {
+      $("main").innerHTML = '<p class="missing">That game isn\'t in the stash. <a class="link" href="calc-games.html">Back to calculator games</a></p>';
+    } else {
+      setup(game);
+    }
+
+    function fileName(path) { return path.split("/").pop(); }
+
+    function logger(id) {
+      const box = $(id);
+      return {
+        reset() { box.textContent = ""; },
+        line(msg, cls) {
+          if (box.textContent === "Waiting.") box.textContent = "";
+          const s = document.createElement("div");
+          if (cls) s.className = cls;
+          s.textContent = msg;
+          box.appendChild(s);
+        }
+      };
+    }
+    const bar = (id, f) => { $(id).style.width = Math.round(f * 100) + "%"; };
+    async function fetchBytes(url) {
+      const r = await fetch(url, { cache: "no-store" });
+      if (!r.ok) throw new Error("Couldn't load " + fileName(url) + " (" + r.status + ")");
+      return new Uint8Array(await r.arrayBuffer());
+    }
+    function addDownload(boxId, path) {
+      const a = document.createElement("a");
+      a.className = "sbtn ghost";
+      a.href = path;
+      a.download = "";
+      a.textContent = "Download " + fileName(path);
+      $(boxId).appendChild(a);
+    }
+
+    function setup(g) {
+      document.title = g.title + " | codeX Calculator Games";
+      $("ico").textContent = g.emoji;
+      $("title").textContent = g.title;
+      $("desc").textContent = g.desc;
+      $("controls").textContent = "Controls: " + g.controls;
+      $("by").textContent = "Made by " + g.by;
+      let b = "";
+      if (g.ce && g.evo) b += '<span class="badge both">BOTH</span>';
+      else if (g.ce) b += '<span class="badge ce">PLUS CE ONLY</span>';
+      else b += '<span class="badge evo">EVO ONLY</span>';
+      if (g.ce && g.ce.type === "c") b += '<span class="badge jb">JAILBREAK ON OS 5.5+</span>';
+      $("badges").innerHTML = b;
+
+      // Tabs: remember the viewer's calculator between games.
+      let pick = null;
+      try { pick = localStorage.getItem("calcModel"); } catch (e) {}
+      if (pick !== "ce" && pick !== "evo") pick = g.ce ? "ce" : "evo";
+      const show = t => {
+        document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.dataset.tab === t));
+        $("tab-ce").hidden = !(t === "ce" && g.ce);
+        $("tab-evo").hidden = !(t === "evo" && g.evo);
+        const none = (t === "ce" && !g.ce) || (t === "evo" && !g.evo);
+        $("tab-none").hidden = !none;
+        if (none) $("none-msg").textContent = t === "ce"
+          ? "Sorry, " + g.title + " isn't available for the TI-84 Plus CE yet."
+          : "Sorry, " + g.title + " isn't available for the TI-84 Evo. The Evo can't run TI-84 Plus CE games, so it needs its own version.";
+        try { localStorage.setItem("calcModel", t); } catch (e) {}
+      };
+      document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => show(t.dataset.tab)));
+      show(pick);
+
+      if (g.ce) setupCE(g);
+      if (g.evo) setupEvo(g);
+    }
+
+    // ---------- TI-84 Plus CE (WebUSB via ticalc-usb) ----------
+    function setupCE(g) {
+      const isC = g.ce.type === "c";
+      const steps = [
+        "Turn the calculator on and leave it on the home screen.",
+        "Close <b>TI Connect CE</b> if it is open (only one app can use the calculator at a time).",
+        "Press <b>Send to calculator</b>, pick your TI-84 Plus CE in the pop-up, then press <b>Connect</b>."
+      ];
+      if (isC) {
+        steps.push("This also sends the free CE C libraries (<b>clibs</b>), which the game needs. If you already have them, that's fine.");
+        steps.push("To play on OS 5.5+: press <b>apps</b>, open <b>CabriJr</b>, choose <b>Open...</b>, pick <b>ARTIFICE</b>, then pick <b>" + g.name + "</b>. On older OS versions, just press <b>prgm</b> and run <b>" + g.name + "</b>.");
+      } else {
+        steps.push("On the calculator: press <b>prgm</b>, choose <b>" + g.name + "</b>, then press <b>enter</b> twice.");
+      }
+      $("ce-steps").innerHTML = steps.map(s => "<li>" + s + "</li>").join("");
+      if (isC) $("ce-jb").hidden = false;
+      g.ce.files.forEach(f => addDownload("ce-dl", f));
+      if (g.ce.files.length > 1) { $("ce-plural").textContent = "s"; $("ce-them").textContent = "them"; }
+
+      const lib = window["ticalc-usb"];
+      const log = logger("ce-log");
+      if (!lib || !lib.ticalc.browserSupported()) {
+        $("ce-nosupport").hidden = false;
+        $("ce-send").disabled = true;
+        $("ce-jb-send").disabled = true;
+        return;
+      }
+      const { ticalc, tifiles } = lib;
+      let calc = null, inited = false, waiting = null, busy = false;
+      ticalc.addEventListener("connect", c => { calc = c; if (waiting) { waiting(c); waiting = null; } });
+      ticalc.addEventListener("disconnect", () => { calc = null; if (!busy) log.line("Calculator unplugged."); });
+
+      async function connect() {
+        if (!inited) { await ticalc.init({ supportLevel: "beta" }); inited = true; }
+        if (!calc) {
+          log.line("Pick your calculator in the pop-up...");
+          const got = new Promise(res => { waiting = res; });
+          await ticalc.choose();
+          await Promise.race([got, new Promise((_, rej) => setTimeout(() => rej(new Error("The calculator didn't answer.")), 8000))]);
+        }
+        log.line("Connected: " + calc.name);
+        if (!(await calc.isReady())) throw new Error("The calculator is connected but not ready. Make sure it's on and on the home screen.");
+      }
+
+      async function sendAll(items) {
+        const btns = [$("ce-send"), $("ce-jb-send")];
+        btns.forEach(b => b.disabled = true); busy = true; bar("ce-bar", 0); log.reset();
+        try {
+          await connect();
+          for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            const file = tifiles.parseFile(it.bytes);
+            if (!tifiles.isValid(file)) throw new Error(it.label + " doesn't look like a calculator file.");
+            if (!calc.canReceive(file)) throw new Error("Your " + calc.name + " can't take " + it.label + ".");
+            log.line("Sending " + it.label + "...");
+            await calc.sendFile(file);
+            bar("ce-bar", (i + 1) / items.length);
+          }
+          return true;
+        } catch (e) {
+          const msg = (e && e.message) || String(e);
+          if (/No device selected|NotFoundError/i.test(msg)) log.line("No calculator picked. If yours wasn't in the list, check the cable and that the calculator is on.", "err");
+          else log.line("Error: " + msg, "err");
+          bar("ce-bar", 0);
+          return false;
+        } finally {
+          btns.forEach(b => b.disabled = false); busy = false;
+        }
+      }
+
+      $("ce-send").addEventListener("click", async () => {
+        let items;
+        try {
+          items = await Promise.all(g.ce.files.map(async f => ({ label: fileName(f), bytes: await fetchBytes(f) })));
+        } catch (e) { log.reset(); log.line("Error: " + e.message, "err"); return; }
+        if (await sendAll(items)) {
+          log.line(isC
+            ? "Done! Open it through arTIfiCE (apps, CabriJr, Open..., ARTIFICE, " + g.name + ")."
+            : "Done! Press prgm, pick " + g.name + ", press enter twice.", "ok");
+        }
+      });
+
+      $("ce-jb-send").addEventListener("click", () => $("ce-jb-file").click());
+      $("ce-jb-file").addEventListener("change", async ev => {
+        const f = ev.target.files[0];
+        ev.target.value = "";
+        if (!f) return;
+        if (await sendAll([{ label: f.name, bytes: new Uint8Array(await f.arrayBuffer()) }])) {
+          log.line("arTIfiCE is on your calculator. Now press Send to calculator to send the game.", "ok");
+        }
+      });
+    }
+
+    // ---------- TI-84 Evo (Web Serial + Kermit) ----------
+    function setupEvo(g) {
+      $("evo-name").textContent = g.name;
+      addDownload("evo-dl", g.evo.file);
+      const btn = $("evo-send");
+      const log = logger("evo-log");
+      if (!window.EvoLink || !EvoLink.supported()) {
+        $("evo-nosupport").hidden = false;
+        btn.disabled = true;
+        return;
+      }
+      btn.addEventListener("click", async () => {
+        btn.disabled = true; bar("evo-bar", 0); log.reset();
+        let link = null;
+        try {
+          const variable = EvoLink._internal.pythonToEvo(g.name, await fetchBytes(g.evo.file));
+          log.line("Connecting to your TI-84 Evo...");
+          link = await EvoLink.choose(m => log.line(m));
+          await link.sendVariable(variable, f => bar("evo-bar", f));
+          bar("evo-bar", 1);
+          log.line("Done! Press prgm, open the Python programs and run " + g.name + ".", "ok");
+        } catch (e) {
+          if (e && e.name === "NotFoundError") log.line("No calculator picked. If yours wasn't in the list, check the cable and that the calculator is on.", "err");
+          else if (e && e.name === "NetworkError") log.line("Couldn't open the calculator. Close TI Connect Evo or any other tab using it, then try again.", "err");
+          else log.line("Error: " + ((e && e.message) || e), "err");
+          bar("evo-bar", 0);
+        } finally {
+          if (link) await link.close();
+          btn.disabled = false;
+        }
+      });
+    }
+  </script>
+  <script src="assets/copylink.js?v=1"></script>
+  <script src="assets/rain.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+ClrHome
+Disp "HANGMAN","","GUESS THE WORD","PRESS ALPHA, THEN","A LETTER, THEN ENTER","","PRESS ENTER"
+Pause
+"APPLEBEACHCHAIRDANCEEAGLEFLAMEGRAPEHOUSEJUICEKNIFELEMONMANGONIGHTOCEANPIANOQUEENRIVERSTONETIGERWATER"->Str1
+randInt(0,19)->R
+sub(Str1,5R+1,5)->Str1
+"-----"->Str3
+6->L
+" "->Str4
+Repeat L=0 or Str3=Str1
+ClrHome
+Disp "WORD: "+Str3,"LIVES:",L,"USED:"+Str4
+Input "LETTER? ",Str2
+sub(Str2+" ",1,1)->Str2
+If not(inString(Str4,Str2))
+Then
+Str4+Str2->Str4
+If inString(Str1,Str2)
+Then
+For(I,1,5)
+sub(Str3,I,1)->Str6
+If sub(Str1,I,1)=Str2
+Str2->Str6
+If I=1
+Then
+Str6->Str5
+Else
+Str5+Str6->Str5
+End
+End
+Str5->Str3
+Else
+L-1->L
+End
+End
+End
+ClrHome
+If Str3=Str1
+Then
+Disp "YOU GOT IT!","",Str1
+Else
+Disp "OUT OF LIVES","","THE WORD WAS:",Str1
+End

@@ -1,0 +1,38 @@
+ClrHome
+Disp "ROCK PAPER SCISSORS","","FIRST TO 3 WINS","","PRESS ENTER"
+Pause
+0->Y
+0->C
+Repeat Y=3 or C=3
+ClrHome
+Disp "1: ROCK","2: PAPER","3: SCISSORS"
+0->P
+Repeat P=1 or P=2 or P=3
+Input "PICK 1-3? ",P
+End
+randInt(1,3)->Q
+ClrHome
+Disp "YOU: "+sub("ROCK    PAPER   SCISSORS",8P-7,8)
+Disp "CPU: "+sub("ROCK    PAPER   SCISSORS",8Q-7,8)
+If P=Q
+Disp "TIE ROUND"
+If P-Q=1 or P-Q=~2
+Then
+Disp "YOU WIN THE ROUND"
+Y+1->Y
+End
+If Q-P=1 or Q-P=~2
+Then
+Disp "CPU WINS THE ROUND"
+C+1->C
+End
+Disp "","YOU:",Y,"CPU:",C
+Pause
+End
+ClrHome
+If Y=3
+Then
+Disp "YOU WIN THE GAME!"
+Else
+Disp "CPU WINS THE GAME"
+End
