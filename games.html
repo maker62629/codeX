@@ -6,7 +6,7 @@
   <title>Games | codeX</title>
   <meta name="theme-color" content="#000000">
   <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="stylesheet" href="assets/style.css?v=5">
+  <link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body>
   <canvas id="rain"></canvas>
@@ -27,6 +27,7 @@
           <div class="section-label">// current inventory</div>
           <h2>The Stash</h2>
         </div>
+        <button type="button" class="btn req-open" id="reqOpen">📡 Request a Game</button>
         <input id="search" type="search" placeholder="> search the stash..." aria-label="Search games">
       </div>
       <div class="filters" id="filters"></div>
@@ -57,6 +58,7 @@
 
   <footer>
     <span class="x">codeX</span> // &copy; <span id="year"></span>
+    <button type="button" class="copy-link" id="copyLink">copy link</button>
   </footer>
 
   <script src="assets/catalog.js?v=4"></script>
@@ -252,8 +254,8 @@
         p.innerHTML = "&gt; nothing in stock matching that. try again.";
         frag.appendChild(p);
       }
-      frag.appendChild(comingSoonCard());
-      frag.appendChild(requestCard());
+      // "Coming soon" only shows on the All view, not inside a category
+      if (activeGenre === "All") frag.appendChild(comingSoonCard());
       grid.appendChild(frag);
     }
 
@@ -286,23 +288,6 @@
       }
     };
 
-    function requestCard() {
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "card request-card";
-      card.innerHTML = `
-        <span class="lot">OPEN</span>
-        <div class="thumb" style="background:radial-gradient(circle at 50% 40%, #39ff7a44, #000 75%)">📡</div>
-        <div class="card-body">
-          <span class="tag">Requests</span>
-          <h3>Request a Game</h3>
-          <p>Got a game you want to see in the stash? Drop the idea here.</p>
-          <span class="grab">Send request →</span>
-        </div>`;
-      card.addEventListener("click", openRequest);
-      return card;
-    }
-
     const reqDlg = document.getElementById("reqDlg");
     const reqForm = document.getElementById("reqForm");
     const reqMsg = document.getElementById("reqMsg");
@@ -311,6 +296,7 @@
       reqDlg.showModal();
       document.getElementById("reqGame").focus();
     }
+    document.getElementById("reqOpen").addEventListener("click", openRequest);
     document.getElementById("reqClose").addEventListener("click", () => reqDlg.close());
     reqDlg.addEventListener("click", e => { if (e.target === reqDlg) reqDlg.close(); });
 
@@ -349,6 +335,7 @@
     document.getElementById("year").textContent = new Date().getFullYear();
     render();
   </script>
+  <script src="assets/copylink.js?v=1"></script>
   <script src="assets/rain.js?v=3"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
   <title>The Market | codeX</title>
   <meta name="theme-color" content="#000000">
   <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="stylesheet" href="assets/style.css?v=5">
+  <link rel="stylesheet" href="assets/style.css?v=6">
   <style>
     .hub-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
     .hub-grid .thumb { aspect-ratio: 16 / 8; font-size: 4.5rem; }
@@ -38,6 +38,7 @@
 
   <footer>
     <span class="x">codeX</span> // &copy; <span id="year"></span>
+    <button type="button" class="copy-link" id="copyLink">copy link</button>
   </footer>
 
   <script>
@@ -55,6 +56,14 @@
         emoji: "🎮",
         color: "#2bc4ff",
         description: "The stash. Browser games you can play right now."
+      },
+      {
+        title: "Calculator Games",
+        link: "",
+        emoji: "🧮",
+        color: "#39ff7a",
+        description: "Calculator games coming soon.",
+        soon: true
       },
       {
         title: "Classified",
@@ -84,6 +93,7 @@
     });
     document.getElementById("year").textContent = new Date().getFullYear();
   </script>
+  <script src="assets/copylink.js?v=1"></script>
   <script src="assets/rain.js?v=3"></script>
 </body>
 </html>
